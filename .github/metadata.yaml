@@ -1,0 +1,10 @@
+# .github/metadata.yaml
+description: "Typed, transport-independent GitHub API clients for Swift."
+topics:
+  - compositions
+  - github
+  - api-client
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: compositions
