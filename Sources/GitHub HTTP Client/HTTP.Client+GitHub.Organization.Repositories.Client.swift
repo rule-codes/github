@@ -83,7 +83,13 @@
             _ response: IETF.RFC.`9110`.Message.Response<[Byte]>,
             after request: GitHub.Organization.Repositories.Request
         ) throws(GitHub.Organization.Repositories.Page.Error) -> GitHub.Organization.Repositories.Page {
-            guard response.status.isSuccessful else { throw .transport }
+            guard response.status.isSuccessful else {
+                switch response.status.code {
+                case 401: throw .authentication
+                case 403: throw .forbidden
+                default: throw .rejected
+                }
+            }
             return .init(
                 response: .init(repositories: try Self.repositories(response.content)),
                 next: try Self.next(response.headers, after: request)

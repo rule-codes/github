@@ -112,13 +112,20 @@
         }
 
         @Test
-        func `a status outside 2xx fails with transport`() async throws {
-            let http = HTTP.Client.answered { _ in
-                IETF.RFC.`9110`.Message.Response(status: .unauthorized, content: [Byte](utf8: "{}"))
-            }
+        func `a 401 fails with authentication, a 403 with forbidden, and another status with rejected`() async throws {
+            let answers: [(IETF.RFC.`9110`.Status, GitHub.Organization.Repositories.Page.Error)] = [
+                (.unauthorized, .authentication),
+                (.forbidden, .forbidden),
+                (.notFound, .rejected),
+            ]
+            for (status, error) in answers {
+                let http = HTTP.Client.answered { _ in
+                    IETF.RFC.`9110`.Message.Response(status: status, content: [Byte](utf8: "{}"))
+                }
 
-            await #expect(throws: Transport.Failure.right(.transport)) {
-                try await Client(http: http, token: "secret").page(Transport.request(page: .first))
+                await #expect(throws: Transport.Failure.right(error)) {
+                    try await Client(http: http, token: "secret").page(Transport.request(page: .first))
+                }
             }
         }
     }
