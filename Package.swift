@@ -60,7 +60,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/keychain", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main"),
-        .package(url: "https://github.com/rule-codes/emailaddress-standard", branch: "main"),
+        .package(url: "https://github.com/rule-codes/email", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6531", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8288", branch: "main"),
@@ -118,7 +118,7 @@ let package = Package(
         .target(
             name: "GitHub",
             dependencies: [
-                .product(name: "EmailAddress Standard", package: "emailaddress-standard"),
+                .product(name: "Email", package: "email"),
                 .product(name: "RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Tagged", package: "tagged"),

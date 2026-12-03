@@ -1,4 +1,4 @@
-public import EmailAddress_Standard
+public import Email
 public import RFC_3339
 public import RFC_3986
 
@@ -7,7 +7,7 @@ extension GitHub.User.Authenticated {
         public let id: GitHub.User.ID
         public let login: GitHub.User.Login
         public let name: String?
-        public let email: EmailAddress?
+        public let email: Email.Address?
         public let avatarURL: IETF.RFC.`3986`.URI
         public let bio: String?
         public let company: String?
@@ -24,7 +24,7 @@ extension GitHub.User.Authenticated {
             id: GitHub.User.ID,
             login: GitHub.User.Login,
             name: String?,
-            email: EmailAddress?,
+            email: Email.Address?,
             avatarURL: IETF.RFC.`3986`.URI,
             bio: String?,
             company: String?,

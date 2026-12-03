@@ -1,14 +1,14 @@
-public import EmailAddress_Standard
+public import Email
 
 extension GitHub.User.Authenticated.Emails.List {
     public struct Email: Equatable, Hashable, Sendable {
-        public let email: EmailAddress
+        public let email: Email::Email.Address
         public let primary: Bool
         public let verified: Bool
         public let visibility: String?
 
         public init(
-            email: EmailAddress,
+            email: Email::Email.Address,
             primary: Bool,
             verified: Bool,
             visibility: String?

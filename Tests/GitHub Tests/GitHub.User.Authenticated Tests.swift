@@ -1,4 +1,4 @@
-import EmailAddress_Standard
+import Email
 import RFC_3339
 import RFC_3986
 import RFC_6531
@@ -53,7 +53,7 @@ extension `GitHub.User.Authenticated Tests` {
 
         @Test
         func `Email list requires a typed non-null email address`() throws {
-            let email = EmailAddress(rfc6531: try IETF.RFC.`6531`.Mailbox("octocat@github.com"))
+            let email = Email.Address(rfc6531: try IETF.RFC.`6531`.Mailbox("octocat@github.com"))
             let item = Emails.List.Email(
                 email: email,
                 primary: true,
