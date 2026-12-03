@@ -48,6 +48,10 @@ let package = Package(
             name: "GitHub Users",
             targets: ["GitHub Users"]
         ),
+        .library(
+            name: "GitHub Workflows",
+            targets: ["GitHub Workflows"]
+        ),
     ],
     traits: [
         .trait(name: "HTTPClient", description: "GitHub clients that send their requests over swift-http-client")
@@ -56,6 +60,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/keychain", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8288", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(
@@ -122,6 +127,7 @@ let package = Package(
                 .target(name: "GitHub Stargazers"),
                 .target(name: "GitHub Traffic"),
                 .target(name: "GitHub Users"),
+                .target(name: "GitHub Workflows"),
             ]
         ),
         .target(
@@ -221,10 +227,13 @@ let package = Package(
             name: "GitHub HTTP Client",
             dependencies: [
                 .target(name: "GitHub Organizations"),
+                .target(name: "GitHub Users"),
+                .target(name: "GitHub Workflows"),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP", package: "http-router", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "RFC 8288", package: "ietf-rfc-8288", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTPClient"])),
@@ -238,6 +247,8 @@ let package = Package(
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP", package: "http-router", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["HTTPClient"])),
             ]
@@ -331,6 +342,23 @@ let package = Package(
                 .product(
                     name: "Tagged",
                     package: "tagged"
+                ),
+            ]
+        ),
+        .target(
+            name: "GitHub Workflows",
+            dependencies: [
+                .product(
+                    name: "Async Lifecycle",
+                    package: "async"
+                ),
+                .product(
+                    name: "Either",
+                    package: "either"
+                ),
+                .product(
+                    name: "GitHub Standard",
+                    package: "github-standard"
                 ),
             ]
         ),

@@ -5,3 +5,4 @@
 @_exported public import GitHub_Stargazers
 @_exported public import GitHub_Traffic
 @_exported public import GitHub_Users
+@_exported public import GitHub_Workflows
