@@ -2,7 +2,7 @@ internal import Byte
 internal import Either
 private import Environment
 public import File_System
-public import GitHub_Standard
+public import GitHub
 internal import JSON
 
 extension GitHub {

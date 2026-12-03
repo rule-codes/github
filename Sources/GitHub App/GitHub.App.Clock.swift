@@ -1,4 +1,4 @@
-public import GitHub_Standard
+public import GitHub
 private import Kernel_Core
 
 extension GitHub.App {

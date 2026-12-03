@@ -1,6 +1,6 @@
 internal import Byte
 internal import File_System
-internal import GitHub_Standard
+internal import GitHub
 internal import RFC_4648
 internal import Signature
 

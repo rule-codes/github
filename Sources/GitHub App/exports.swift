@@ -1,1 +1,1 @@
-@_exported public import GitHub_Standard
+@_exported public import GitHub

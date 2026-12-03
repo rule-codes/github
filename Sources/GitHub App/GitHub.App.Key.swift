@@ -1,5 +1,5 @@
 public import File_System
-public import GitHub_Standard
+public import GitHub
 
 extension GitHub.App {
 

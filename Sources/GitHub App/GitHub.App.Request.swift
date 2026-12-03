@@ -1,6 +1,6 @@
 internal import Byte
 private import Environment
-public import GitHub_Standard
+public import GitHub
 internal import JSON
 private import Process
 

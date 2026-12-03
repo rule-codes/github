@@ -60,7 +60,9 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/keychain", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main"),
+        .package(url: "https://github.com/rule-codes/emailaddress-standard", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6531", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8288", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(
@@ -73,10 +75,6 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/rule-codes/ietf-rfc-3986",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/github-standard",
             branch: "main"
         ),
         .package(
@@ -120,14 +118,18 @@ let package = Package(
         .target(
             name: "GitHub",
             dependencies: [
-                .target(name: "GitHub App"),
-                .target(name: "GitHub OAuth"),
-                .target(name: "GitHub Organizations"),
-                .target(name: "GitHub Repositories"),
-                .target(name: "GitHub Stargazers"),
-                .target(name: "GitHub Traffic"),
-                .target(name: "GitHub Users"),
-                .target(name: "GitHub Workflows"),
+                .product(name: "EmailAddress Standard", package: "emailaddress-standard"),
+                .product(name: "RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "Tagged", package: "tagged"),
+            ]
+        ),
+        .testTarget(
+            name: "GitHub Tests",
+            dependencies: [
+                .target(name: "GitHub"),
+                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
+                .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .target(
@@ -150,10 +152,7 @@ let package = Package(
                     name: "File System",
                     package: "file-system"
                 ),
-                .product(
-                    name: "GitHub Standard",
-                    package: "github-standard"
-                ),
+                .target(name: "GitHub"),
                 .product(
                     name: "Kernel Core",
                     package: "kernel"
@@ -183,10 +182,7 @@ let package = Package(
         .target(
             name: "GitHub OAuth",
             dependencies: [
-                .product(
-                    name: "GitHub Standard",
-                    package: "github-standard"
-                )
+                .target(name: "GitHub")
             ]
         ),
         .testTarget(
@@ -207,10 +203,7 @@ let package = Package(
                     name: "Either",
                     package: "either"
                 ),
-                .product(
-                    name: "GitHub Standard",
-                    package: "github-standard"
-                ),
+                .target(name: "GitHub"),
             ]
         ),
         .testTarget(
@@ -256,10 +249,7 @@ let package = Package(
         .target(
             name: "GitHub Repositories",
             dependencies: [
-                .product(
-                    name: "GitHub Standard",
-                    package: "github-standard"
-                )
+                .target(name: "GitHub")
             ]
         ),
         .testTarget(
@@ -283,10 +273,7 @@ let package = Package(
                     name: "Either",
                     package: "either"
                 ),
-                .product(
-                    name: "GitHub Standard",
-                    package: "github-standard"
-                ),
+                .target(name: "GitHub"),
             ]
         ),
         .testTarget(
@@ -302,10 +289,7 @@ let package = Package(
         .target(
             name: "GitHub Traffic",
             dependencies: [
-                .product(
-                    name: "GitHub Standard",
-                    package: "github-standard"
-                )
+                .target(name: "GitHub")
             ]
         ),
         .testTarget(
@@ -329,10 +313,7 @@ let package = Package(
                     name: "Either",
                     package: "either"
                 ),
-                .product(
-                    name: "GitHub Standard",
-                    package: "github-standard"
-                ),
+                .target(name: "GitHub"),
             ]
         ),
         .testTarget(
@@ -356,10 +337,7 @@ let package = Package(
                     name: "Either",
                     package: "either"
                 ),
-                .product(
-                    name: "GitHub Standard",
-                    package: "github-standard"
-                ),
+                .target(name: "GitHub"),
             ]
         ),
     ],

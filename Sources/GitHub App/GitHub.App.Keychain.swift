@@ -1,4 +1,4 @@
-public import GitHub_Standard
+public import GitHub
 #if os(macOS)
     private import Keychain_Security
 #endif

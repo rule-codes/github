@@ -1,4 +1,4 @@
-public import GitHub_Standard
+public import GitHub
 
 extension GitHub.App {
     public struct Permission: Sendable, Equatable, Comparable {
