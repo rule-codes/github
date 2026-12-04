@@ -60,6 +60,7 @@ let package = Package(
                 .target(name: "GitHub"),
                 .product(name: "Async Lifecycle", package: "async"),
                 .product(name: "Either", package: "either"),
+                .product(name: "Email", package: "email"),
                 .product(name: "RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "RFC 6531", package: "ietf-rfc-6531"),
@@ -85,7 +86,8 @@ let package = Package(
         .testTarget(
             name: "GitHub App Tests",
             dependencies: [
-                .target(name: "GitHub App")
+                .target(name: "GitHub App"),
+                .product(name: "File System", package: "file-system"),
             ]
         ),
         .target(
