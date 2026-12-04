@@ -27,7 +27,8 @@ extension GitHub.Organization.Repositories.Client {
     ) async throws(Either<Async.Lifecycle.Error, GitHub.Traversal.Error>) -> [GitHub.Repository.Summary] {
         var positions: [GitHub.Repository.ID: Int] = [:]
         let repositories = try await GitHub.Traversal.walk(from: request, limit: limit, page: self.page) {
-            repository, repositories throws(GitHub.Traversal.Error) in
+            repository,
+            repositories throws(GitHub.Traversal.Error) in
             switch duplicate {
             case .preserve:
                 repositories.append(repository)
