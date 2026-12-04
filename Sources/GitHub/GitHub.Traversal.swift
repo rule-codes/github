@@ -9,8 +9,8 @@ extension GitHub.Traversal {
         from request: Request,
         limit: Limit,
         page: (Request) async throws(Either<Async.Lifecycle.Error, GitHub.Page.Error>) -> Page<Request, Element>,
-        absorb: (Element, inout [Element]) throws(Error) -> Void
-    ) async throws(Either<Async.Lifecycle.Error, Error>) -> [Element] {
+        absorb: (Element, inout [Element]) throws(GitHub.Traversal.Error) -> Void
+    ) async throws(Either<Async.Lifecycle.Error, GitHub.Traversal.Error>) -> [Element] {
         var elements: [Element] = []
         var requests: Set<Request> = []
         var current: Request? = request
@@ -36,7 +36,7 @@ extension GitHub.Traversal {
             pages += 1
 
             for element in read.elements {
-                do throws(Error) {
+                do throws(GitHub.Traversal.Error) {
                     try absorb(element, &elements)
                 } catch {
                     throw .right(error)

@@ -25,15 +25,6 @@
     }
 
     extension GitHub.App {
-        /// The environment variables an app is resolved from.
-        public enum Variable: Sendable {
-            public static let identity = "GITHUB_APP_ID"
-
-            public static let key = "GITHUB_APP_PRIVATE_KEY_PATH"
-        }
-    }
-
-    extension GitHub.App {
 
         /// Resolves the identity and signing key. The key is the `keyPath` argument, else the file
         /// `GITHUB_APP_PRIVATE_KEY_PATH` names, else the login-keychain item whose service is

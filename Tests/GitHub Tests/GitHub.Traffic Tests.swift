@@ -57,10 +57,10 @@ extension `GitHub.Traffic Tests` {
         @Test
         func `Traffic endpoint failures remain typed`() async {
             let client = Client<Failure>(
-                views: { (_, _) async throws(Failure) -> Views in throw .expected },
-                clones: { (_, _) async throws(Failure) -> Clones in throw .expected },
-                paths: { (_) async throws(Failure) -> [GitHub.Traffic.Path] in throw .expected },
-                referrers: { (_) async throws(Failure) -> [GitHub.Traffic.Referrer] in throw .expected }
+                views: { _, _ async throws(Failure) -> Views in throw .expected },
+                clones: { _, _ async throws(Failure) -> Clones in throw .expected },
+                paths: { _ async throws(Failure) -> [GitHub.Traffic.Path] in throw .expected },
+                referrers: { _ async throws(Failure) -> [GitHub.Traffic.Referrer] in throw .expected }
             )
             let slug = GitHub.Repository.Slug(owner: .init("swiftlang"), name: .init("swift"))
 
