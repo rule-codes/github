@@ -11,7 +11,7 @@
     extension GitHub.User.Repositories.Client {
         @Suite
         struct Transport {
-            typealias Failure = Either<Async.Lifecycle.Error, GitHub.User.Repositories.Page.Error>
+            typealias Failure = Either<Async.Lifecycle.Error, GitHub.Page.Error>
 
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
@@ -59,7 +59,7 @@
             }
 
             let page = try await Client(http: http, token: "secret").page(.init())
-            #expect(page.response.repositories.isEmpty)
+            #expect(page.elements.isEmpty)
             #expect(page.next == nil)
         }
 
@@ -70,10 +70,10 @@
 
             let page = try await Client(http: http, token: "secret").page(Transport.request(page: .first))
 
-            #expect(page.response.repositories.map(\.id.underlying) == [2, 1])
-            let repository = try #require(page.response.repositories.first)
+            #expect(page.elements.map(\.id.underlying) == [2, 1])
+            let repository = try #require(page.elements.first)
             #expect(repository.name.underlying == "beta")
-            #expect(repository.fullName == "octo/beta")
+            #expect(repository.slug.description == "octo/beta")
             #expect(repository.owner.login.underlying == "octo")
             #expect(repository.owner.type == "User")
             #expect(repository.homepage == nil)
@@ -81,11 +81,11 @@
             #expect(repository.isPrivate)
             #expect(repository.visibility == .private)
             #expect(repository.topics == ["swift", "tools"])
-            #expect(repository.license?.spdxID == "AGPL-3.0")
+            #expect(repository.license?.spdx == "AGPL-3.0")
             #expect(repository.license?.url == nil)
-            #expect(repository.stargazersCount == 3)
-            #expect(repository.createdAt.rawValue == "2026-12-01T18:16:16Z")
-            #expect(repository.pushedAt == nil)
+            #expect(repository.stargazers == 3)
+            #expect(repository.created.rawValue == "2026-12-01T18:16:16Z")
+            #expect(repository.pushed == nil)
             #expect(page.next == nil)
         }
 
@@ -105,20 +105,15 @@
             }
             let client = Client(http: http, token: "secret")
             let size = try #require(GitHub.Page.Size(rawValue: 2))
-            let request = GitHub.User.Repositories.Request(type: .owner, page: .first, size: size)
+            let request = GitHub.User.Repositories(type: .owner, page: .first, size: size)
 
+            let next = try #require(GitHub.Page.Number(rawValue: 2))
             let page = try await client.page(request)
-            #expect(
-                page.next
-                    == .init(type: .owner, page: try #require(GitHub.Page.Number(rawValue: 2)), size: size)
-            )
+            #expect(page.next == .init(type: .owner, page: next, size: size))
 
             let repositories = try await client.all(
                 request,
-                limit: .init(
-                    pages: try #require(.init(rawValue: 5)),
-                    items: try #require(.init(rawValue: 10))
-                )
+                limit: try #require(GitHub.Traversal.Limit(pages: 5, items: 10))
             )
             #expect(repositories.map(\.name.underlying) == ["alpha", "beta", "gamma"])
         }
@@ -161,7 +156,7 @@
 
         @Test
         func `a 401 fails with authentication, a 403 with forbidden, and another status with rejected`() async throws {
-            let answers: [(IETF.RFC.`9110`.Status, GitHub.User.Repositories.Page.Error)] = [
+            let answers: [(IETF.RFC.`9110`.Status, GitHub.Page.Error)] = [
                 (.unauthorized, .authentication),
                 (.forbidden, .forbidden),
                 (.notFound, .rejected),
@@ -179,7 +174,7 @@
     }
 
     extension GitHub.User.Repositories.Client.Transport {
-        static func request(page: GitHub.Page.Number) -> GitHub.User.Repositories.Request {
+        static func request(page: GitHub.Page.Number) -> GitHub.User.Repositories {
             .init(page: page, size: .maximum)
         }
 

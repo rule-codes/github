@@ -1,6 +1,6 @@
 #if HTTPClient
     import Byte
-    public import GitHub_Organizations
+    public import GitHub
     public import HTTP
     public import HTTP_Client
     import JSON
@@ -13,12 +13,12 @@
         public init(http: HTTP.Client, token: String) {
             self.init {
                 (
-                    request: GitHub.Organization.Repositories.Request
+                    request: GitHub.Organization.Repositories
                 ) async throws(Either<
-                    Async.Lifecycle.Error, GitHub.Organization.Repositories.Page.Error
-                >) -> GitHub.Organization.Repositories.Page in
+                    Async.Lifecycle.Error, GitHub.Page.Error
+                >) -> GitHub.Traversal.Page<GitHub.Organization.Repositories, GitHub.Repository.Summary> in
                 let message: IETF.RFC.`9110`.Message.Request<[Byte]>
-                do throws(GitHub.Organization.Repositories.Page.Error) {
+                do throws(GitHub.Page.Error) {
                     message = try Self.message(request, token: token)
                 } catch {
                     throw .right(error)
@@ -32,7 +32,7 @@
                     throw .right(.transport)
                 }
 
-                do throws(GitHub.Organization.Repositories.Page.Error) {
+                do throws(GitHub.Page.Error) {
                     return try Self.page(response, after: request)
                 } catch {
                     throw .right(error)
@@ -43,9 +43,9 @@
 
     extension GitHub.Organization.Repositories.Client {
         static func message(
-            _ request: GitHub.Organization.Repositories.Request,
+            _ request: GitHub.Organization.Repositories,
             token: String
-        ) throws(GitHub.Organization.Repositories.Page.Error) -> IETF.RFC.`9110`.Message.Request<[Byte]> {
+        ) throws(GitHub.Page.Error) -> IETF.RFC.`9110`.Message.Request<[Byte]> {
             let organization = request.organization.underlying
             let login = organization.utf8.allSatisfy { byte in
                 (byte >= 0x30 && byte <= 0x39) || ((byte | 0x20) >= 0x61 && (byte | 0x20) <= 0x7A) || byte == 0x2D
@@ -81,8 +81,8 @@
     extension GitHub.Organization.Repositories.Client {
         static func page(
             _ response: IETF.RFC.`9110`.Message.Response<[Byte]>,
-            after request: GitHub.Organization.Repositories.Request
-        ) throws(GitHub.Organization.Repositories.Page.Error) -> GitHub.Organization.Repositories.Page {
+            after request: GitHub.Organization.Repositories
+        ) throws(GitHub.Page.Error) -> GitHub.Traversal.Page<GitHub.Organization.Repositories, GitHub.Repository.Summary> {
             guard response.status.isSuccessful else {
                 switch response.status.code {
                 case 401: throw .authentication
@@ -91,14 +91,14 @@
                 }
             }
             return .init(
-                response: .init(repositories: try Self.repositories(response.content)),
+                elements: try Self.repositories(response.content),
                 next: try Self.next(response.headers, after: request)
             )
         }
 
         static func repositories(
             _ content: [Byte]?
-        ) throws(GitHub.Organization.Repositories.Page.Error) -> [GitHub.Repository.Summary] {
+        ) throws(GitHub.Page.Error) -> [GitHub.Repository.Summary] {
             guard let content else { throw .malformedResponse }
             let json: JSON
             do throws(JSON.Error) {
@@ -118,7 +118,7 @@
 
         static func summary(
             _ json: JSON
-        ) throws(GitHub.Organization.Repositories.Page.Error) -> GitHub.Repository.Summary {
+        ) throws(GitHub.Page.Error) -> GitHub.Repository.Summary {
             guard
                 let id = Int64(json["id"]).flatMap(UInt64.init(exactly:)),
                 json["name"].isString,
@@ -141,8 +141,8 @@
 
         static func next(
             _ headers: IETF.RFC.`9110`.Message.Headers,
-            after request: GitHub.Organization.Repositories.Request
-        ) throws(GitHub.Organization.Repositories.Page.Error) -> GitHub.Organization.Repositories.Request? {
+            after request: GitHub.Organization.Repositories
+        ) throws(GitHub.Page.Error) -> GitHub.Organization.Repositories? {
             let links: [IETF.RFC.`8288`.Link]
             do throws(IETF.RFC.`8288`.Link.Parse.Error) {
                 links = try IETF.RFC.`8288`.Link.Parse()(headers)

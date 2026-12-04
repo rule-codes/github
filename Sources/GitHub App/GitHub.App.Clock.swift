@@ -1,13 +1,15 @@
-public import GitHub
-private import Kernel_Core
+#if App
+    public import GitHub
+    private import Kernel_Core
 
-extension GitHub.App {
+    extension GitHub.App {
 
-    public enum Clock {}
-}
-
-extension GitHub.App.Clock {
-    public static func now() -> Swift.Int64 {
-        Kernel.Time.realtime().secondsSinceUnixEpoch
+        public enum Clock {}
     }
-}
+
+    extension GitHub.App.Clock {
+        public static func now() -> Swift.Int64 {
+            Kernel.Time.realtime().secondsSinceUnixEpoch
+        }
+    }
+#endif

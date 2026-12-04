@@ -5,3 +5,7 @@ extension GitHub.Repository {
         case `internal`
     }
 }
+
+extension GitHub.Repository.Visibility: CustomStringConvertible {
+    public var description: String { self.rawValue }
+}

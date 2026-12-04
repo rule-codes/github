@@ -1,6 +1,6 @@
 #if HTTPClient
     import Byte
-    public import GitHub_Users
+    public import GitHub
     public import HTTP
     public import HTTP_Client
     import JSON
@@ -14,12 +14,12 @@
         public init(http: HTTP.Client, token: String) {
             self.init {
                 (
-                    request: GitHub.User.Repositories.Request
+                    request: GitHub.User.Repositories
                 ) async throws(Either<
-                    Async.Lifecycle.Error, GitHub.User.Repositories.Page.Error
-                >) -> GitHub.User.Repositories.Page in
+                    Async.Lifecycle.Error, GitHub.Page.Error
+                >) -> GitHub.Traversal.Page<GitHub.User.Repositories, GitHub.Repository.Metadata> in
                 let message: IETF.RFC.`9110`.Message.Request<[Byte]>
-                do throws(GitHub.User.Repositories.Page.Error) {
+                do throws(GitHub.Page.Error) {
                     message = try Self.message(request, token: token)
                 } catch {
                     throw .right(error)
@@ -33,7 +33,7 @@
                     throw .right(.transport)
                 }
 
-                do throws(GitHub.User.Repositories.Page.Error) {
+                do throws(GitHub.Page.Error) {
                     return try Self.page(response, after: request)
                 } catch {
                     throw .right(error)
@@ -44,11 +44,11 @@
 
     extension GitHub.User.Repositories.Client {
         static func message(
-            _ request: GitHub.User.Repositories.Request,
+            _ request: GitHub.User.Repositories,
             token: String
-        ) throws(GitHub.User.Repositories.Page.Error) -> IETF.RFC.`9110`.Message.Request<[Byte]> {
+        ) throws(GitHub.Page.Error) -> IETF.RFC.`9110`.Message.Request<[Byte]> {
             var parameters: [String] = []
-            if let visibility = request.visibility { parameters.append("visibility=\(visibility.rawValue)") }
+            if let visibility = request.visibility { parameters.append("visibility=\(visibility)") }
             if let affiliation = request.affiliation {
                 let valid = affiliation.utf8.allSatisfy { byte in
                     (byte >= 0x61 && byte <= 0x7A) || byte == 0x5F || byte == 0x2C
@@ -56,9 +56,9 @@
                 guard !affiliation.isEmpty, valid else { throw .transport }
                 parameters.append("affiliation=\(affiliation)")
             }
-            if let type = request.type { parameters.append("type=\(type.rawValue)") }
-            if let sort = request.sort { parameters.append("sort=\(sort.rawValue)") }
-            if let direction = request.direction { parameters.append("direction=\(direction.rawValue)") }
+            if let type = request.type { parameters.append("type=\(type)") }
+            if let sort = request.sort { parameters.append("sort=\(sort)") }
+            if let direction = request.direction { parameters.append("direction=\(direction)") }
             if let size = request.size { parameters.append("per_page=\(size)") }
             if let page = request.page { parameters.append("page=\(page)") }
             if let since = request.since { parameters.append("since=\(Self.query(since))") }
@@ -88,15 +88,15 @@
 
         /// The timestamp as a query value: a `+` in its offset is percent-encoded, so it is not read as a space.
         static func query(_ time: IETF.RFC.`3339`.DateTime) -> String {
-            time.rawValue.replacing("+", with: "%2B")
+            "\(time)".replacing("+", with: "%2B")
         }
     }
 
     extension GitHub.User.Repositories.Client {
         static func page(
             _ response: IETF.RFC.`9110`.Message.Response<[Byte]>,
-            after request: GitHub.User.Repositories.Request
-        ) throws(GitHub.User.Repositories.Page.Error) -> GitHub.User.Repositories.Page {
+            after request: GitHub.User.Repositories
+        ) throws(GitHub.Page.Error) -> GitHub.Traversal.Page<GitHub.User.Repositories, GitHub.Repository.Metadata> {
             guard response.status.isSuccessful else {
                 switch response.status.code {
                 case 401: throw .authentication
@@ -105,14 +105,14 @@
                 }
             }
             return .init(
-                response: .init(repositories: try Self.repositories(response.content)),
+                elements: try Self.repositories(response.content),
                 next: try Self.next(response.headers, after: request)
             )
         }
 
         static func repositories(
             _ content: [Byte]?
-        ) throws(GitHub.User.Repositories.Page.Error) -> [GitHub.Repository.Metadata] {
+        ) throws(GitHub.Page.Error) -> [GitHub.Repository.Metadata] {
             guard let content else { throw .malformedResponse }
             let json: JSON
             do throws(JSON.Error) {
@@ -132,7 +132,7 @@
 
         static func metadata(
             _ json: JSON
-        ) throws(GitHub.User.Repositories.Page.Error) -> GitHub.Repository.Metadata {
+        ) throws(GitHub.Page.Error) -> GitHub.Repository.Metadata {
             guard
                 let id = Self.count(json["id"]),
                 let visibility = GitHub.Repository.Visibility(rawValue: String(json["visibility"])),
@@ -153,11 +153,11 @@
 
             return .init(
                 id: .init(id),
-                nodeID: try Self.text(json["node_id"]),
+                node: try Self.text(json["node_id"]),
                 name: .init(try Self.text(json["name"])),
-                fullName: try Self.text(json["full_name"]),
+                slug: try Self.slug(json["full_name"]),
                 owner: try Self.owner(json["owner"]),
-                htmlURL: try Self.uri(json["html_url"]),
+                html: try Self.uri(json["html_url"]),
                 url: try Self.uri(json["url"]),
                 homepage: try Self.homepage(json["homepage"]),
                 description: try Self.optional(json["description"]),
@@ -171,79 +171,84 @@
                 hasDownloads: try Self.flag(json["has_downloads"]),
                 hasWiki: try Self.flag(json["has_wiki"]),
                 hasPages: try Self.flag(json["has_pages"]),
-                allowForking: try Self.flag(json["allow_forking"]),
+                isForkable: try Self.flag(json["allow_forking"]),
                 language: try Self.optional(json["language"]),
                 visibility: visibility,
-                defaultBranch: try Self.text(json["default_branch"]),
+                branch: try Self.text(json["default_branch"]),
                 topics: names,
                 license: try Self.license(json["license"]),
-                stargazersCount: stargazers,
-                forksCount: forks,
-                openIssuesCount: issues,
-                watchersCount: watchers,
+                stargazers: stargazers,
+                forks: forks,
+                issues: issues,
+                watchers: watchers,
                 size: size,
-                createdAt: try Self.time(json["created_at"]),
-                updatedAt: try Self.time(json["updated_at"]),
-                pushedAt: json["pushed_at"].isNull ? nil : try Self.time(json["pushed_at"])
+                created: try Self.time(json["created_at"]),
+                updated: try Self.time(json["updated_at"]),
+                pushed: json["pushed_at"].isNull ? nil : try Self.time(json["pushed_at"])
             )
         }
 
-        static func owner(_ json: JSON) throws(GitHub.User.Repositories.Page.Error) -> GitHub.Owner.Summary {
+        static func owner(_ json: JSON) throws(GitHub.Page.Error) -> GitHub.Owner.Summary {
             guard
                 let id = Self.count(json["id"]),
-                let siteAdmin = Bool(json["site_admin"])
+                let isSiteAdmin = Bool(json["site_admin"])
             else {
                 throw .malformedResponse
             }
             return .init(
                 id: .init(id),
                 login: .init(try Self.text(json["login"])),
-                nodeID: try Self.text(json["node_id"]),
-                avatarURL: try Self.uri(json["avatar_url"]),
-                gravatarID: try Self.text(json["gravatar_id"]),
+                node: try Self.text(json["node_id"]),
+                avatar: try Self.uri(json["avatar_url"]),
+                gravatar: try Self.text(json["gravatar_id"]),
                 url: try Self.uri(json["url"]),
-                htmlURL: try Self.uri(json["html_url"]),
+                html: try Self.uri(json["html_url"]),
                 type: try Self.text(json["type"]),
-                siteAdmin: siteAdmin
+                isSiteAdmin: isSiteAdmin
             )
         }
 
-        static func license(_ json: JSON) throws(GitHub.User.Repositories.Page.Error) -> GitHub.Repository.License? {
+        static func license(_ json: JSON) throws(GitHub.Page.Error) -> GitHub.Repository.License? {
             guard !json.isNull else { return nil }
             return .init(
                 key: try Self.text(json["key"]),
                 name: try Self.text(json["name"]),
-                spdxID: try Self.text(json["spdx_id"]),
+                spdx: try Self.text(json["spdx_id"]),
                 url: json["url"].isNull ? nil : try Self.uri(json["url"]),
-                nodeID: try Self.text(json["node_id"])
+                node: try Self.text(json["node_id"])
             )
         }
 
         /// GitHub sends a repository without a homepage as `null` or as an empty string.
-        static func homepage(_ json: JSON) throws(GitHub.User.Repositories.Page.Error) -> IETF.RFC.`3986`.URI? {
+        static func homepage(_ json: JSON) throws(GitHub.Page.Error) -> IETF.RFC.`3986`.URI? {
             guard let text = try Self.optional(json), !text.isEmpty else { return nil }
             return try Self.uri(json)
+        }
+
+        static func slug(_ json: JSON) throws(GitHub.Page.Error) -> GitHub.Repository.Slug {
+            guard let slug = GitHub.Repository.Slug(try Self.text(json)) else { throw .malformedResponse }
+            return slug
         }
 
         static func count(_ json: JSON) -> UInt64? {
             Int64(json).flatMap(UInt64.init(exactly:))
         }
 
-        static func flag(_ json: JSON) throws(GitHub.User.Repositories.Page.Error) -> Bool {
+        static func flag(_ json: JSON) throws(GitHub.Page.Error) -> Bool {
             guard let value = Bool(json) else { throw .malformedResponse }
             return value
         }
 
-        static func text(_ json: JSON) throws(GitHub.User.Repositories.Page.Error) -> String {
+        static func text(_ json: JSON) throws(GitHub.Page.Error) -> String {
             guard json.isString else { throw .malformedResponse }
             return String(json)
         }
 
-        static func optional(_ json: JSON) throws(GitHub.User.Repositories.Page.Error) -> String? {
+        static func optional(_ json: JSON) throws(GitHub.Page.Error) -> String? {
             json.isNull ? nil : try Self.text(json)
         }
 
-        static func uri(_ json: JSON) throws(GitHub.User.Repositories.Page.Error) -> IETF.RFC.`3986`.URI {
+        static func uri(_ json: JSON) throws(GitHub.Page.Error) -> IETF.RFC.`3986`.URI {
             let text = try Self.text(json)
             do throws(IETF.RFC.`3986`.Error) {
                 return try IETF.RFC.`3986`.URI(text)
@@ -252,7 +257,7 @@
             }
         }
 
-        static func time(_ json: JSON) throws(GitHub.User.Repositories.Page.Error) -> IETF.RFC.`3339`.DateTime {
+        static func time(_ json: JSON) throws(GitHub.Page.Error) -> IETF.RFC.`3339`.DateTime {
             let text = try Self.text(json)
             do throws(IETF.RFC.`3339`.DateTime.Error) {
                 return try IETF.RFC.`3339`.DateTime(text)
@@ -263,8 +268,8 @@
 
         static func next(
             _ headers: IETF.RFC.`9110`.Message.Headers,
-            after request: GitHub.User.Repositories.Request
-        ) throws(GitHub.User.Repositories.Page.Error) -> GitHub.User.Repositories.Request? {
+            after request: GitHub.User.Repositories
+        ) throws(GitHub.Page.Error) -> GitHub.User.Repositories? {
             let links: [IETF.RFC.`8288`.Link]
             do throws(IETF.RFC.`8288`.Link.Parse.Error) {
                 links = try IETF.RFC.`8288`.Link.Parse()(headers)

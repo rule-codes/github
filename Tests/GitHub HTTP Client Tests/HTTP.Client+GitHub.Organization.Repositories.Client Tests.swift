@@ -10,7 +10,7 @@
     extension GitHub.Organization.Repositories.Client {
         @Suite
         struct Transport {
-            typealias Failure = Either<Async.Lifecycle.Error, GitHub.Organization.Repositories.Page.Error>
+            typealias Failure = Either<Async.Lifecycle.Error, GitHub.Page.Error>
 
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
@@ -49,9 +49,9 @@
 
             let page = try await Client(http: http, token: "secret").page(Transport.request(page: .first))
 
-            #expect(page.response.repositories.map(\.id.underlying) == [2, 1])
-            #expect(page.response.repositories.map(\.name.underlying) == ["beta", "alpha"])
-            #expect(page.response.repositories.first?.visibility == .public)
+            #expect(page.elements.map(\.id.underlying) == [2, 1])
+            #expect(page.elements.map(\.name.underlying) == ["beta", "alpha"])
+            #expect(page.elements.first?.visibility == .public)
             #expect(page.next == nil)
         }
 
@@ -77,10 +77,7 @@
 
             let repositories = try await client.all(
                 Transport.request(page: .first),
-                limit: .init(
-                    pages: try #require(.init(rawValue: 5)),
-                    items: try #require(.init(rawValue: 10))
-                ),
+                limit: try #require(GitHub.Traversal.Limit(pages: 5, items: 10)),
                 duplicate: .reject,
                 order: .server
             )
@@ -113,7 +110,7 @@
 
         @Test
         func `a 401 fails with authentication, a 403 with forbidden, and another status with rejected`() async throws {
-            let answers: [(IETF.RFC.`9110`.Status, GitHub.Organization.Repositories.Page.Error)] = [
+            let answers: [(IETF.RFC.`9110`.Status, GitHub.Page.Error)] = [
                 (.unauthorized, .authentication),
                 (.forbidden, .forbidden),
                 (.notFound, .rejected),
@@ -131,7 +128,7 @@
     }
 
     extension GitHub.Organization.Repositories.Client.Transport {
-        static func request(page: GitHub.Page.Number) -> GitHub.Organization.Repositories.Request {
+        static func request(page: GitHub.Page.Number) -> GitHub.Organization.Repositories {
             .init(organization: .init("acme"), type: .all, page: page, size: .maximum)
         }
 

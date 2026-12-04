@@ -10,7 +10,7 @@ extension `GitHub.Organization.Repositories Tests` {
     struct Unit {
         @Test
         func `The request retains semantic organization and pagination values`() {
-            let request = GitHub.Organization.Repositories.Request(
+            let request = GitHub.Organization.Repositories(
                 organization: .init("swiftlang"),
                 type: .public,
                 page: .first,
@@ -21,6 +21,13 @@ extension `GitHub.Organization.Repositories Tests` {
             #expect(request.type == .public)
             #expect(request.page.rawValue == 1)
             #expect(request.size.rawValue == 100)
+        }
+
+        @Test
+        func `A traversal limit admits no zero bound`() {
+            #expect(GitHub.Traversal.Limit(pages: 0, items: 1) == nil)
+            #expect(GitHub.Traversal.Limit(pages: 1, items: 0) == nil)
+            #expect(GitHub.Traversal.Limit(pages: 2, items: 3)?.items == 3)
         }
 
         @Test
@@ -36,25 +43,9 @@ extension `GitHub.Organization.Repositories Tests` {
         func `Page values and the request type read as the text of their query parameter`() {
             #expect(GitHub.Page.Number.first.description == "1")
             #expect(GitHub.Page.Size.maximum.description == "100")
-            let type: GitHub.Organization.Repositories.Request.`Type` = .sources
+            let type: GitHub.Organization.Selection = .sources
             #expect(type.description == "sources")
         }
 
-        @Test
-        func `The response preserves repository identity and public state`() {
-            let repository = GitHub.Repository.Summary(
-                id: .init(42),
-                name: .init("swift"),
-                archived: false,
-                disabled: false,
-                fork: false,
-                visibility: .public
-            )
-            let response = GitHub.Organization.Repositories.Response(
-                repositories: [repository]
-            )
-
-            #expect(response.repositories == [repository])
-        }
     }
 }

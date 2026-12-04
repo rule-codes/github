@@ -4,22 +4,22 @@ extension GitHub.Repository {
     public struct License: Equatable, Hashable, Sendable {
         public let key: String
         public let name: String
-        public let spdxID: String
+        public let spdx: String
         public let url: IETF.RFC.`3986`.URI?
-        public let nodeID: String
+        public let node: String
 
         public init(
             key: String,
             name: String,
-            spdxID: String,
+            spdx: String,
             url: IETF.RFC.`3986`.URI?,
-            nodeID: String
+            node: String
         ) {
             self.key = key
             self.name = name
-            self.spdxID = spdxID
+            self.spdx = spdx
             self.url = url
-            self.nodeID = nodeID
+            self.node = node
         }
     }
 }

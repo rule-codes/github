@@ -4,11 +4,11 @@ public import RFC_3986
 extension GitHub.Repository {
     public struct Metadata: Equatable, Hashable, Sendable {
         public let id: ID
-        public let nodeID: String
+        public let node: String
         public let name: Name
-        public let fullName: String
+        public let slug: Slug
         public let owner: GitHub.Owner.Summary
-        public let htmlURL: IETF.RFC.`3986`.URI
+        public let html: IETF.RFC.`3986`.URI
         public let url: IETF.RFC.`3986`.URI
         public let homepage: IETF.RFC.`3986`.URI?
         public let description: String?
@@ -22,30 +22,30 @@ extension GitHub.Repository {
         public let hasDownloads: Bool
         public let hasWiki: Bool
         public let hasPages: Bool
-        public let allowForking: Bool
+        public let isForkable: Bool
         // swift-linter:disable:next raw concept
         // REASON: GitHub's language is a programming-language name such as Swift, not a human language, so IETF.RFC.`5646`.Tag is wrong and no type here owns it
         public let language: String?
         public let visibility: Visibility
-        public let defaultBranch: String
+        public let branch: String
         public let topics: [String]
         public let license: License?
-        public let stargazersCount: UInt64
-        public let forksCount: UInt64
-        public let openIssuesCount: UInt64
-        public let watchersCount: UInt64
+        public let stargazers: UInt64
+        public let forks: UInt64
+        public let issues: UInt64
+        public let watchers: UInt64
         public let size: UInt64
-        public let createdAt: IETF.RFC.`3339`.DateTime
-        public let updatedAt: IETF.RFC.`3339`.DateTime
-        public let pushedAt: IETF.RFC.`3339`.DateTime?
+        public let created: IETF.RFC.`3339`.DateTime
+        public let updated: IETF.RFC.`3339`.DateTime
+        public let pushed: IETF.RFC.`3339`.DateTime?
 
         public init(
             id: ID,
-            nodeID: String,
+            node: String,
             name: Name,
-            fullName: String,
+            slug: Slug,
             owner: GitHub.Owner.Summary,
-            htmlURL: IETF.RFC.`3986`.URI,
+            html: IETF.RFC.`3986`.URI,
             url: IETF.RFC.`3986`.URI,
             homepage: IETF.RFC.`3986`.URI?,
             description: String?,
@@ -59,29 +59,29 @@ extension GitHub.Repository {
             hasDownloads: Bool,
             hasWiki: Bool,
             hasPages: Bool,
-            allowForking: Bool,
+            isForkable: Bool,
             // swift-linter:disable:next raw concept
             // REASON: GitHub's language is a programming-language name such as Swift, not a human language, so IETF.RFC.`5646`.Tag is wrong and no type here owns it
             language: String?,
             visibility: Visibility,
-            defaultBranch: String,
+            branch: String,
             topics: [String],
             license: License?,
-            stargazersCount: UInt64,
-            forksCount: UInt64,
-            openIssuesCount: UInt64,
-            watchersCount: UInt64,
+            stargazers: UInt64,
+            forks: UInt64,
+            issues: UInt64,
+            watchers: UInt64,
             size: UInt64,
-            createdAt: IETF.RFC.`3339`.DateTime,
-            updatedAt: IETF.RFC.`3339`.DateTime,
-            pushedAt: IETF.RFC.`3339`.DateTime?
+            created: IETF.RFC.`3339`.DateTime,
+            updated: IETF.RFC.`3339`.DateTime,
+            pushed: IETF.RFC.`3339`.DateTime?
         ) {
             self.id = id
-            self.nodeID = nodeID
+            self.node = node
             self.name = name
-            self.fullName = fullName
+            self.slug = slug
             self.owner = owner
-            self.htmlURL = htmlURL
+            self.html = html
             self.url = url
             self.homepage = homepage
             self.description = description
@@ -95,20 +95,20 @@ extension GitHub.Repository {
             self.hasDownloads = hasDownloads
             self.hasWiki = hasWiki
             self.hasPages = hasPages
-            self.allowForking = allowForking
+            self.isForkable = isForkable
             self.language = language
             self.visibility = visibility
-            self.defaultBranch = defaultBranch
+            self.branch = branch
             self.topics = topics
             self.license = license
-            self.stargazersCount = stargazersCount
-            self.forksCount = forksCount
-            self.openIssuesCount = openIssuesCount
-            self.watchersCount = watchersCount
+            self.stargazers = stargazers
+            self.forks = forks
+            self.issues = issues
+            self.watchers = watchers
             self.size = size
-            self.createdAt = createdAt
-            self.updatedAt = updatedAt
-            self.pushedAt = pushedAt
+            self.created = created
+            self.updated = updated
+            self.pushed = pushed
         }
     }
 }
