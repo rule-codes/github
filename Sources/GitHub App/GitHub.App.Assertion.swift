@@ -2,7 +2,7 @@
     internal import Byte
     internal import File_System
     internal import GitHub
-    internal import RFC_4648
+    internal import IETF_RFC_4648
     internal import Signature
 
     extension GitHub.App {
