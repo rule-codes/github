@@ -1,4 +1,4 @@
-public import RFC_3339
+public import IETF_RFC_3339
 
 extension GitHub.Traffic {
     /// The views or clones of one interval, from `timestamp` on.

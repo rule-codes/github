@@ -1,4 +1,4 @@
-public import RFC_3986
+public import IETF_RFC_3986
 
 extension GitHub.OAuth.Exchange {
     /// GitHub's refusal of an exchange: its `error`, `error_description` and `error_uri`.

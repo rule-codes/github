@@ -1,4 +1,4 @@
-public import RFC_3339
+public import IETF_RFC_3339
 
 extension GitHub.Repository {
     /// A user who starred a repository, and when.

@@ -1,5 +1,5 @@
-public import RFC_3339
-public import RFC_3986
+public import IETF_RFC_3339
+public import IETF_RFC_3986
 
 extension GitHub.Repository {
     public struct Metadata: Equatable, Hashable, Sendable {

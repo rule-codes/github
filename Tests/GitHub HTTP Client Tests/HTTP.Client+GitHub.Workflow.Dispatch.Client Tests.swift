@@ -4,7 +4,7 @@
     import HTTP
     import HTTP_Client
     import JSON
-    import RFC_9110
+    import IETF_RFC_9110
     import Tagged
     import Testing
 

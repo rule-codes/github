@@ -25,7 +25,7 @@
             do throws(Path::Path.Component.Error) {
                 return directory[file: try File.Path.Component(name)]
             } catch {
-                return directory[file: "token.invalid.json"]
+                return directory[file: File.Path.Component(unchecked: "token.invalid.json")]
             }
         }
 
@@ -74,7 +74,7 @@
             }
             do throws(File.System.Metadata.Permissions.Error) {
                 try File.System.Metadata.Permissions.set(
-                    [.ownerRead, .ownerWrite, .ownerExecute],
+                    [.owner.read, .owner.write, .owner.execute],
                     at: directory.path
                 )
             } catch {
@@ -83,12 +83,12 @@
 
             let file = file(organization: organization, permissions: permissions)
             do throws(File.System.Write.Atomic.Error) {
-                try file.write.atomic(token.jsonString())
+                try file.write.atomic(token.json.serialize())
             } catch {
                 throw .cache("cannot write the token cache entry: \(error)")
             }
             do throws(File.System.Metadata.Permissions.Error) {
-                try File.System.Metadata.Permissions.set([.ownerRead, .ownerWrite], at: file.path)
+                try File.System.Metadata.Permissions.set([.owner.read, .owner.write], at: file.path)
             } catch {
                 throw .cache("cannot restrict the token cache entry: \(error)")
             }

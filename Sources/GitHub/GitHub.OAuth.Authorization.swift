@@ -1,4 +1,4 @@
-public import RFC_3986
+public import IETF_RFC_3986
 
 extension GitHub.OAuth {
     /// What the authorization page a user is sent to asks for: `GET https://github.com/login/oauth/authorize`.

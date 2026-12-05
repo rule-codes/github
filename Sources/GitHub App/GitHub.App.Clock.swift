@@ -9,7 +9,7 @@
 
     extension GitHub.App.Clock {
         public static func now() -> Swift.Int64 {
-            Kernel.Time.realtime().seconds
+            POSIX.Kernel.Time.realtime().seconds
         }
     }
 #endif

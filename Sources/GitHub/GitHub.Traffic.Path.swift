@@ -1,4 +1,4 @@
-public import RFC_3986
+public import IETF_RFC_3986
 
 extension GitHub.Traffic {
     /// One of the most viewed paths of a repository.

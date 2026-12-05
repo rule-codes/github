@@ -80,7 +80,7 @@
             } catch {
                 throw .key("HOME is not a usable path")
             }
-            return root[directory: ".config"][directory: name]
+            return root[directory: File.Path.Component(unchecked: ".config")][directory: name]
         }
 
         static func read(_ file: File) throws(Error) -> Swift.String {

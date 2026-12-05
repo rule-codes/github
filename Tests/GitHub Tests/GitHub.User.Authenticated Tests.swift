@@ -1,7 +1,7 @@
 import Email
-import RFC_3339
-import RFC_3986
-import RFC_6531
+import IETF_RFC_3339
+import IETF_RFC_3986
+import IETF_RFC_6531
 import Tagged
 import Testing
 

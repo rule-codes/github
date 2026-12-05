@@ -4,9 +4,9 @@
     public import HTTP
     public import HTTP_Client
     import JSON
-    import RFC_3986
-    import RFC_8288
-    import RFC_9110
+    import IETF_RFC_3986
+    import IETF_RFC_8288
+    import IETF_RFC_9110
     import Tagged
 
     extension GitHub.Organization.Repositories.Client {

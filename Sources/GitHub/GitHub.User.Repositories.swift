@@ -1,4 +1,4 @@
-public import RFC_3339
+public import IETF_RFC_3339
 
 extension GitHub.User {
     /// A request for one page of the repositories the authenticated user can reach: `GET /user/repos`.
