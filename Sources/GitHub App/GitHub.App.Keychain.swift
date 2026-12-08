@@ -1,7 +1,7 @@
 #if App
     public import GitHub
     #if os(macOS)
-        private import Keychain_Security
+        private import Keychain_Process
     #endif
 
     extension GitHub.App {
@@ -19,8 +19,8 @@
         static func identity(service: Swift.String) throws(GitHub.App.Error) -> Swift.String {
             #if os(macOS)
                 let account: Swift.String?
-                do throws(Keychain_Security::Keychain.Error) {
-                    account = try Keychain_Security::Keychain.Item(service: service).tool.account()
+                do throws(Keychain::Keychain.Error) {
+                    account = try Keychain::Keychain.Item(service: service).tool.account()
                 } catch {
                     throw .key("the keychain could not read the \(service) item (status \(error.status))")
                 }
@@ -35,8 +35,8 @@
         static func secret(service: Swift.String) throws(GitHub.App.Error) -> Swift.String {
             #if os(macOS)
                 let kept: Swift.String?
-                do throws(Keychain_Security::Keychain.Error) {
-                    kept = try Keychain_Security::Keychain.Item(service: service).tool.read()
+                do throws(Keychain::Keychain.Error) {
+                    kept = try Keychain::Keychain.Item(service: service).tool.read()
                 } catch {
                     throw .key("the keychain could not read the \(service) item (status \(error.status))")
                 }

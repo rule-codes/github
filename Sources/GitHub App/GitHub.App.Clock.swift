@@ -2,6 +2,10 @@
     public import GitHub
     private import Kernel_Core
 
+    #if !os(Windows)
+        private import ISO_9945_Kernel_Time
+    #endif
+
     extension GitHub.App {
 
         public enum Clock {}
@@ -9,7 +13,7 @@
 
     extension GitHub.App.Clock {
         public static func now() -> Swift.Int64 {
-            POSIX.Kernel.Time.realtime().seconds
+            Time.Instant.realtime().seconds
         }
     }
 #endif
