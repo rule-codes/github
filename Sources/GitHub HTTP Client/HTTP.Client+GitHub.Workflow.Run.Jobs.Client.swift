@@ -79,7 +79,6 @@
             return .init(method: .get, target: .resource(resource), headers: headers)
         }
 
-        /// Whether `text` is one non-empty path segment of ASCII letters, digits and the bytes in `extra`.
         static func segment(_ text: String, extra: Set<UInt8>) -> Bool {
             !text.isEmpty
                 && text.utf8.allSatisfy { byte in
@@ -107,7 +106,6 @@
             )
         }
 
-        /// The jobs of a page: `{"total_count": n, "jobs": [...]}`.
         static func jobs(_ content: [Byte]?) throws(GitHub.Page.Error) -> [GitHub.Workflow.Run.Job] {
             guard let content else { throw .malformedResponse }
             let json: JSON
@@ -123,11 +121,10 @@
             return jobs
         }
 
-        /// One job: its `name`, `created_at`, `started_at`, `completed_at`, `conclusion` and `runner_name`. A
-        /// conclusion GitHub names and this package does not know is none.
         static func job(_ json: JSON) throws(GitHub.Page.Error) -> GitHub.Workflow.Run.Job {
             guard json["name"].isString else { throw .malformedResponse }
             return .init(
+                id: Int64(json["id"]).flatMap { UInt64(exactly: $0) },
                 name: String(json["name"]),
                 queued: try Self.time(json["created_at"]),
                 started: try Self.time(json["started_at"]),
@@ -137,7 +134,6 @@
             )
         }
 
-        /// A time in RFC 3339; none for null or an empty string.
         static func time(_ json: JSON) throws(GitHub.Page.Error) -> IETF.RFC.`3339`.DateTime? {
             guard json.isString, !String(json).isEmpty else { return nil }
             do throws(IETF.RFC.`3339`.DateTime.Error) {

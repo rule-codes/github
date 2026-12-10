@@ -46,11 +46,11 @@
         }
 
         @Test
-        func `a page decodes each job's times, conclusion and runner, and follows the next link`() async throws {
+        func `a page decodes each job's id, times, conclusion and runner, and follows the next link`() async throws {
             let answer = try Self.response(
                 #"""
                 {"total_count": 2, "jobs": [
-                  {"name": "sweep / Part (linux-1)", "created_at": "2026-01-02T03:01:00Z", "started_at": "2026-01-02T03:02:00Z",
+                  {"id": 9001, "name": "sweep / Part (linux-1)", "created_at": "2026-01-02T03:01:00Z", "started_at": "2026-01-02T03:02:00Z",
                    "completed_at": "2026-01-02T03:30:00Z", "conclusion": "timed_out", "runner_name": "GitHub Actions 7"},
                   {"name": "sweep / Record", "created_at": "2026-01-02T03:31:00Z", "started_at": null,
                    "completed_at": null, "conclusion": null, "runner_name": null}
@@ -61,6 +61,7 @@
             let http = HTTP.Client.answered { _ in answer }
             let page = try await Client(http: http, token: "secret").page(Self.request)
             #expect(page.elements.map(\.name) == ["sweep / Part (linux-1)", "sweep / Record"])
+            #expect(page.elements.map(\.id) == [9001, nil])
             #expect(page.elements[0].started?.description == "2026-01-02T03:02:00Z")
             #expect(page.elements[0].conclusion == .timedOut)
             #expect(page.elements[0].runner == "GitHub Actions 7")
