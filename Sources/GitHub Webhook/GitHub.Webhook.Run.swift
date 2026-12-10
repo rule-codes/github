@@ -8,7 +8,7 @@ extension GitHub.Webhook.Run {
         guard let repository = GitHub.Webhook.repository(json) else { return nil }
         let head = String(run["head_sha"])
         let workflow = String(run["name"])
-        guard let id = Int64(run["id"]).flatMap({ UInt64(exactly: $0) }), !workflow.isEmpty, !head.isEmpty,
+        guard let id = Int64(run["id"]).flatMap({ UInt64(exactly: $0) }), !workflow.isEmpty, head.utf8.count == 40 || head.utf8.count == 64,
             head.utf8.allSatisfy({ ($0 >= 0x30 && $0 <= 0x39) || ($0 >= 0x61 && $0 <= 0x66) })
         else { return nil }
         self.init(

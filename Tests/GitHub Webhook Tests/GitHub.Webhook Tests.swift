@@ -33,7 +33,7 @@ import Testing
     }
 
     @Test func `a workflow_run delivery that does not say is private`() {
-        let body = Array(#"{"action":"requested","workflow_run":{"id":7,"name":"CI","head_sha":"ab"},"repository":{"full_name":"octo/widgets"}}"#.utf8)
+        let body = Array(#"{"action":"requested","workflow_run":{"id":7,"name":"CI","head_sha":"\#(String(repeating: "ab", count: 32))"},"repository":{"full_name":"octo/widgets"}}"#.utf8)
         let run = GitHub.Webhook.Run(body)
         #expect(run?.private == true)
         #expect(run?.conclusion == "" && run?.branch == "")
@@ -48,6 +48,8 @@ import Testing
         #expect(GitHub.Webhook.Run(Self.run(head: "ABCDEF")) == nil)
         #expect(GitHub.Webhook.Run(Self.run(head: "main; rm")) == nil)
         #expect(GitHub.Webhook.Run(Self.run(head: "")) == nil)
+        #expect(GitHub.Webhook.Run(Self.run(head: "abc123")) == nil)
+        #expect(GitHub.Webhook.Run(Self.run(head: String(repeating: "a", count: 41))) == nil)
         #expect(GitHub.Webhook.Run(Self.run(id: "-1")) == nil)
         #expect(GitHub.Webhook.Run(Self.run(id: "\"42\"")) == nil)
         #expect(GitHub.Webhook.Run(Array("not json".utf8)) == nil)
