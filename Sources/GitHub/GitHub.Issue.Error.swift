@@ -1,5 +1,5 @@
 extension GitHub.Issue {
-    public enum Error: Swift.Error, Sendable, Equatable, Hashable {
+    @frozen public enum Error: Swift.Error, Sendable, Equatable, Hashable {
         case transport
         case authentication
         case forbidden

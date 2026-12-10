@@ -1,5 +1,5 @@
 extension GitHub.Workflow.Run.Job {
-    public struct Log: Equatable, Hashable, Sendable {
+    @frozen public struct Log: Equatable, Hashable, Sendable {
         public let repository: GitHub.Repository.Slug
         public let job: UInt64
 

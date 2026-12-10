@@ -2,7 +2,7 @@ public import GitHub
 import IETF_RFC_2104
 
 extension GitHub.Webhook {
-    public struct Signature: Equatable, Sendable {
+    @frozen public struct Signature: Equatable, Sendable {
         public let text: String
 
         public init(of body: [UInt8], secret: String) {

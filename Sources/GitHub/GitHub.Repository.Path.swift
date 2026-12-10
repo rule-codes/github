@@ -1,6 +1,5 @@
 extension GitHub.Repository {
-    /// A path inside a repository: non-empty segments, none of them `.` or `..`.
-    public struct Path: Equatable, Hashable, Sendable {
+    @frozen public struct Path: Equatable, Hashable, Sendable {
         public let segments: [String]
 
         public init?(segments: [String]) {

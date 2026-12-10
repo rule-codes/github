@@ -1,6 +1,5 @@
 extension GitHub.Organization {
-    /// Which of an organization's repositories a listing holds: GitHub's `type` parameter of `/orgs/{org}/repos`.
-    public enum Selection: String, Equatable, Hashable, Sendable {
+    @frozen public enum Selection: String, Equatable, Hashable, Sendable {
         case all
         case `public`
         case `private`

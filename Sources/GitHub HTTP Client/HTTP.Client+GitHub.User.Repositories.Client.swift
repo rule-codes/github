@@ -8,6 +8,7 @@
     import IETF_RFC_3986
     import IETF_RFC_8288
     import IETF_RFC_9110
+    import Order
     import Tagged
 
     extension GitHub.User.Repositories.Client {
@@ -58,7 +59,7 @@
             }
             if let type = request.type { parameters.append("type=\(type)") }
             if let sort = request.sort { parameters.append("sort=\(sort)") }
-            if let direction = request.direction { parameters.append("direction=\(direction)") }
+            if let direction = request.direction { parameters.append("direction=\(Self.query(direction))") }
             if let size = request.size { parameters.append("per_page=\(size)") }
             if let page = request.page { parameters.append("page=\(page)") }
             if let since = request.since { parameters.append("since=\(Self.query(since))") }
@@ -86,9 +87,15 @@
             return .init(method: .get, target: .resource(resource), headers: headers)
         }
 
-        /// The timestamp as a query value: a `+` in its offset is percent-encoded, so it is not read as a space.
         static func query(_ time: IETF.RFC.`3339`.DateTime) -> String {
             "\(time)".replacing("+", with: "%2B")
+        }
+
+        static func query(_ direction: Order.Direction) -> String {
+            switch direction {
+            case .ascending: "asc"
+            case .descending: "desc"
+            }
         }
     }
 
@@ -219,7 +226,6 @@
             )
         }
 
-        /// GitHub sends a repository without a homepage as `null` or as an empty string.
         static func homepage(_ json: JSON) throws(GitHub.Page.Error) -> IETF.RFC.`3986`.URI? {
             guard let text = try Self.optional(json), !text.isEmpty else { return nil }
             return try Self.uri(json)

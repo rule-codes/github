@@ -1,7 +1,7 @@
 public import Tagged
 
 extension GitHub {
-    public enum Owner: Sendable {}
+    @frozen public enum Owner: Sendable {}
 }
 
 extension GitHub.Owner {

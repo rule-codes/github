@@ -2,7 +2,7 @@ public import IETF_RFC_3339
 public import IETF_RFC_3986
 
 extension GitHub.Repository {
-    public struct Metadata: Equatable, Hashable, Sendable {
+    @frozen public struct Metadata: Equatable, Hashable, Sendable {
         public let id: ID
         public let node: String
         public let name: Name

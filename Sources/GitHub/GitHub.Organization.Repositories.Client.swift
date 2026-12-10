@@ -1,5 +1,5 @@
 extension GitHub.Organization.Repositories {
-    public struct Client: Sendable {
+    @frozen public struct Client: Sendable {
         public var page:
             @Sendable (GitHub.Organization.Repositories) async throws(Either<
                 Async.Lifecycle.Error, GitHub.Page.Error
@@ -17,8 +17,6 @@ extension GitHub.Organization.Repositories {
 }
 
 extension GitHub.Organization.Repositories.Client {
-    /// Every repository from `request`'s page on, with a repository that comes back twice handled as `duplicate`
-    /// says, in `order`.
     public func all(
         _ request: GitHub.Organization.Repositories,
         limit: GitHub.Traversal.Limit,

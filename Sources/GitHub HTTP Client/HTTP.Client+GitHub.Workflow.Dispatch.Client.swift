@@ -90,7 +90,6 @@
             return JSON.object(members).serialize(as: [UInt8].self).map { Byte($0) }
         }
 
-        /// Whether `text` is one non-empty path segment of ASCII letters, digits and the bytes in `extra`.
         static func segment(_ text: String, extra: Set<UInt8>) -> Bool {
             !text.isEmpty
                 && text.utf8.allSatisfy { byte in

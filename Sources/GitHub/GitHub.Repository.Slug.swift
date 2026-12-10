@@ -2,8 +2,7 @@ public import Tagged
 
 extension GitHub.Repository {
 
-    /// `owner/name`: how GitHub writes a repository, and what its REST paths and `full_name` hold.
-    public struct Slug: Sendable, Hashable {
+    @frozen public struct Slug: Sendable, Hashable {
 
         public let owner: GitHub.Owner.Login
 
@@ -14,7 +13,6 @@ extension GitHub.Repository {
             self.name = name
         }
 
-        /// The slug `text` spells, or `nil` when it isn't exactly two non-empty parts.
         public init?(_ text: some StringProtocol) {
             let parts = text.split(separator: "/", omittingEmptySubsequences: false)
             guard parts.count == 2, !parts[0].isEmpty, !parts[1].isEmpty else { return nil }
@@ -25,19 +23,6 @@ extension GitHub.Repository {
 
 extension GitHub.Repository.Slug {
 
-    /// The repository on github.com that a git remote names, or `nil` when it names none.
-    ///
-    /// Five forms name one, each with an optional `.git` and then an optional `/` at the end:
-    /// `https://github.com/owner/name`, `http://github.com/owner/name`, `ssh://git@github.com/owner/name`,
-    /// `git://github.com/owner/name` and the scp-like `git@github.com:owner/name`.
-    ///
-    /// - The host is `github.com`, in any letter case and without a port. A remote on any other host names no
-    ///   repository of GitHub's, whatever its path; a slug holds no host, so one from a GitHub Enterprise host
-    ///   would read as a repository on github.com.
-    /// - The scheme is read in any letter case. Over SSH, in either form, the user is `git`, the only one GitHub
-    ///   serves. Over HTTP a user or a credential before the host is dropped. `git://` takes none.
-    /// - The path is exactly `owner/name`, validated as ``init(_:)`` does and kept in the case it was written in.
-    ///   A longer or shorter path, a query or a fragment is refused.
     public init?(remote: some StringProtocol) {
         let text = Substring(remote)
         var authority: Substring

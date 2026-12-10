@@ -1,6 +1,5 @@
 extension GitHub.Traversal {
-    /// One page of a listing: its elements, and the request for the page after it, if there is one.
-    public struct Page<Request, Element> {
+    @frozen public struct Page<Request, Element> {
         public let elements: [Element]
         public let next: Request?
 

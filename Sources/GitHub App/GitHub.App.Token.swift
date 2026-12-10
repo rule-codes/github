@@ -4,7 +4,7 @@
 
     extension GitHub.App {
 
-        public struct Token: Sendable, Equatable, JSON.Serializable {
+        @frozen public struct Token: Sendable, Equatable, JSON.Serializable {
 
             public let value: Swift.String
 

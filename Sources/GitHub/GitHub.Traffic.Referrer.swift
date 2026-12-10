@@ -1,6 +1,5 @@
 extension GitHub.Traffic {
-    /// One of the sites that most referred visitors to a repository.
-    public struct Referrer: Equatable, Hashable, Sendable {
+    @frozen public struct Referrer: Equatable, Hashable, Sendable {
         public let referrer: String
         public let count: UInt64
         public let uniques: UInt64

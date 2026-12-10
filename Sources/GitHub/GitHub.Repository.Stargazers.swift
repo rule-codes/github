@@ -1,7 +1,5 @@
 extension GitHub.Repository {
-    /// A request for one page of a repository's stargazers, with when each starred it:
-    /// `GET /repos/{owner}/{repo}/stargazers`.
-    public struct Stargazers: Equatable, Hashable, Sendable {
+    @frozen public struct Stargazers: Equatable, Hashable, Sendable {
         public let owner: GitHub.Owner.Login
         public let repository: GitHub.Repository.Name
         public let page: GitHub.Page.Number?

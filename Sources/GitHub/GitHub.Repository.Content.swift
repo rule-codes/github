@@ -1,6 +1,5 @@
 extension GitHub.Repository {
-    /// A request for what a path in a repository names: `GET /repos/{owner}/{repo}/contents/{path}`.
-    public struct Content: Equatable, Hashable, Sendable {
+    @frozen public struct Content: Equatable, Hashable, Sendable {
         public let organization: GitHub.Organization.Name
         public let repository: GitHub.Repository.Name
         public let path: GitHub.Repository.Path

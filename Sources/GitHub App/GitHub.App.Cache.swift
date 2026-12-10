@@ -5,7 +5,7 @@
 
     extension GitHub.App {
 
-        public struct Cache: Sendable {
+        @frozen public struct Cache: Sendable {
             public let directory: File.Directory
 
             public init(directory: File.Directory) {

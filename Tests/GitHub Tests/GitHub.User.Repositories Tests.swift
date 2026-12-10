@@ -31,7 +31,7 @@ extension `GitHub.User.Repositories Tests` {
             #expect(request.visibility?.description == "private")
             #expect(request.type?.description == "owner")
             #expect(request.sort?.description == "full_name")
-            #expect(request.direction?.description == "desc")
+            #expect(request.direction == .descending)
         }
 
         @Test

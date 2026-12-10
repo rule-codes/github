@@ -1,12 +1,11 @@
 extension GitHub {
-    /// Typed GitHub issue operations (open, comment, close) and workflow job logs.
-    public enum Issue {
-        public enum State: String, Equatable, Hashable, Sendable {
+    @frozen public enum Issue {
+        @frozen public enum State: String, Equatable, Hashable, Sendable {
             case open
             case closed
         }
 
-        public struct Summary: Equatable, Hashable, Sendable {
+        @frozen public struct Summary: Equatable, Hashable, Sendable {
             public let number: Int
             public let nodeID: String
             public let title: String
@@ -20,7 +19,7 @@ extension GitHub {
             }
         }
 
-        public struct Create: Equatable, Hashable, Sendable {
+        @frozen public struct Create: Equatable, Hashable, Sendable {
             public let repository: GitHub.Repository.Slug
             public let title: String
             public let body: String
@@ -39,7 +38,7 @@ extension GitHub {
             }
         }
 
-        public struct Comment: Equatable, Hashable, Sendable {
+        @frozen public struct Comment: Equatable, Hashable, Sendable {
             public let repository: GitHub.Repository.Slug
             public let number: Int
             public let body: String
@@ -51,7 +50,7 @@ extension GitHub {
             }
         }
 
-        public struct Update: Equatable, Hashable, Sendable {
+        @frozen public struct Update: Equatable, Hashable, Sendable {
             public let repository: GitHub.Repository.Slug
             public let number: Int
             public let state: State

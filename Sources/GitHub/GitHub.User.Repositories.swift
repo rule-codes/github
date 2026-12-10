@@ -1,15 +1,13 @@
 public import IETF_RFC_3339
+public import Order
 
 extension GitHub.User {
-    /// A request for one page of the repositories the authenticated user can reach: `GET /user/repos`.
-    ///
-    /// A `nil` parameter is left out, and GitHub uses its default: every visibility, for example.
-    public struct Repositories: Equatable, Hashable, Sendable {
+    @frozen public struct Repositories: Equatable, Hashable, Sendable {
         public let visibility: GitHub.Repository.Visibility?
         public let affiliation: String?
         public let type: GitHub.User.Selection?
         public let sort: GitHub.Repository.Sort?
-        public let direction: GitHub.Direction?
+        public let direction: Order.Direction?
         public let page: GitHub.Page.Number?
         public let size: GitHub.Page.Size?
         public let since: IETF.RFC.`3339`.DateTime?
@@ -20,7 +18,7 @@ extension GitHub.User {
             affiliation: String? = nil,
             type: GitHub.User.Selection? = nil,
             sort: GitHub.Repository.Sort? = nil,
-            direction: GitHub.Direction? = nil,
+            direction: Order.Direction? = nil,
             page: GitHub.Page.Number? = nil,
             size: GitHub.Page.Size? = nil,
             since: IETF.RFC.`3339`.DateTime? = nil,

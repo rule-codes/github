@@ -1,5 +1,5 @@
 extension GitHub.Issue {
-    public struct Client: Sendable {
+    @frozen public struct Client: Sendable {
         public var open: @Sendable (Create) async throws(Either<Async.Lifecycle.Error, Error>) -> Summary
         public var comment: @Sendable (Comment) async throws(Either<Async.Lifecycle.Error, Error>) -> Void
         public var update: @Sendable (Update) async throws(Either<Async.Lifecycle.Error, Error>) -> Void

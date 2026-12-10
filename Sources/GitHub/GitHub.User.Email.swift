@@ -1,8 +1,7 @@
 public import Email
 
 extension GitHub.User {
-    /// One of the authenticated user's email addresses: an element of `GET /user/emails`.
-    public struct Email: Equatable, Hashable, Sendable {
+    @frozen public struct Email: Equatable, Hashable, Sendable {
         public let email: Email::Email.Address
         public let primary: Bool
         public let verified: Bool

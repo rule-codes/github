@@ -1,6 +1,5 @@
 extension GitHub.Workflow.Run.Job {
-    /// How a job ended, as GitHub names it.
-    public enum Conclusion: String, CaseIterable, Hashable, Sendable {
+    @frozen public enum Conclusion: String, CaseIterable, Hashable, Sendable {
         case success
         case failure
         case cancelled

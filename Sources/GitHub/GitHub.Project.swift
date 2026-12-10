@@ -1,7 +1,6 @@
 extension GitHub {
-    /// GitHub Projects v2 GraphQL operations (e.g. `addProjectV2ItemById`).
-    public enum Project {
-        public struct AddItem: Equatable, Hashable, Sendable {
+    @frozen public enum Project {
+        @frozen public struct AddItem: Equatable, Hashable, Sendable {
             public let projectNodeID: String
             public let contentNodeID: String
 
@@ -19,7 +18,7 @@ extension GitHub {
                 """
         }
 
-        public struct Item: Equatable, Hashable, Sendable {
+        @frozen public struct Item: Equatable, Hashable, Sendable {
             public let id: String
 
             public init(id: String) {
@@ -27,7 +26,7 @@ extension GitHub {
             }
         }
 
-        public enum Error: Swift.Error, Equatable, Hashable, Sendable {
+        @frozen public enum Error: Swift.Error, Equatable, Hashable, Sendable {
             case forbidden(String)
             case graphql(String)
             case transport(String)

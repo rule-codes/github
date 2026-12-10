@@ -2,7 +2,7 @@
     public import GitHub
 
     extension GitHub.App {
-        public struct Permission: Sendable, Equatable, Comparable {
+        @frozen public struct Permission: Sendable, Equatable, Comparable {
             public let name: Swift.String
             public let level: Swift.String
 

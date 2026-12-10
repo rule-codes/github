@@ -1,10 +1,8 @@
 extension GitHub {
-    /// Following a paged listing from its first page to its last.
-    public enum Traversal: Sendable {}
+    @frozen public enum Traversal: Sendable {}
 }
 
 extension GitHub.Traversal {
-    /// The elements of every page from `request` on, each passed through `absorb`, within `limit`.
     static func walk<Request: Hashable & Sendable, Element>(
         from request: Request,
         limit: Limit,

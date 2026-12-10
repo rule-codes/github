@@ -1,5 +1,5 @@
 extension GitHub.Repository {
-    public enum Visibility: String, Equatable, Hashable, Sendable {
+    @frozen public enum Visibility: String, Equatable, Hashable, Sendable {
         case `public`
         case `private`
         case `internal`

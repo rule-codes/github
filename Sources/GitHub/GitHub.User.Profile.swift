@@ -3,8 +3,7 @@ public import IETF_RFC_3339
 public import IETF_RFC_3986
 
 extension GitHub.User {
-    /// The profile of the authenticated user: `GET /user`.
-    public struct Profile: Equatable, Hashable, Sendable {
+    @frozen public struct Profile: Equatable, Hashable, Sendable {
         public let id: GitHub.User.ID
         public let login: GitHub.User.Login
         public let name: String?

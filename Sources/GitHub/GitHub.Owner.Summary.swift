@@ -1,7 +1,7 @@
 public import IETF_RFC_3986
 
 extension GitHub.Owner {
-    public struct Summary: Equatable, Hashable, Sendable {
+    @frozen public struct Summary: Equatable, Hashable, Sendable {
         public let id: ID
         public let login: Login
         public let node: String

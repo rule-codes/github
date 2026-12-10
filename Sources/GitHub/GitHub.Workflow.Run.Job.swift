@@ -1,9 +1,7 @@
 public import IETF_RFC_3339
 
 extension GitHub.Workflow.Run {
-    /// One job of a workflow run: its name, when it was queued, started and completed, how it ended, and the runner
-    /// it ran on. A time, a conclusion or a runner is none while the job has not reached it.
-    public struct Job: Equatable, Hashable, Sendable {
+    @frozen public struct Job: Equatable, Hashable, Sendable {
         public let id: UInt64?
         public let name: String
         public let queued: IETF.RFC.`3339`.DateTime?

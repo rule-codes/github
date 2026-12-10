@@ -1,3 +1,3 @@
 extension GitHub {
-    public enum OAuth: Sendable {}
+    @frozen public enum OAuth: Sendable {}
 }

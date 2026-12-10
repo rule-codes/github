@@ -1,6 +1,5 @@
 extension GitHub.Repository.Metadata {
-    public struct Client<Failure: Swift.Error>: Sendable {
-        /// The metadata of the repository the slug names: `GET /repos/{owner}/{repo}`.
+    @frozen public struct Client<Failure: Swift.Error>: Sendable {
         public var get: @Sendable (GitHub.Repository.Slug) async throws(Failure) -> GitHub.Repository.Metadata
 
         public init(

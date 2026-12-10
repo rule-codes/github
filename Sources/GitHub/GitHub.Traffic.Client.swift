@@ -1,5 +1,5 @@
 extension GitHub.Traffic {
-    public struct Client<Failure: Swift.Error>: Sendable {
+    @frozen public struct Client<Failure: Swift.Error>: Sendable {
         public var views: @Sendable (GitHub.Repository.Slug, GitHub.Traffic.Interval?) async throws(Failure) -> GitHub.Traffic.Views
         public var clones: @Sendable (GitHub.Repository.Slug, GitHub.Traffic.Interval?) async throws(Failure) -> GitHub.Traffic.Clones
         public var paths: @Sendable (GitHub.Repository.Slug) async throws(Failure) -> [GitHub.Traffic.Path]

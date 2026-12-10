@@ -1,6 +1,5 @@
 extension GitHub.Traffic {
-    /// A repository's clones: the total, and one sample per interval.
-    public struct Clones: Equatable, Hashable, Sendable {
+    @frozen public struct Clones: Equatable, Hashable, Sendable {
         public let count: UInt64
         public let uniques: UInt64
         public let clones: [GitHub.Traffic.Sample]

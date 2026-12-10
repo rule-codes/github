@@ -1,5 +1,5 @@
 extension GitHub.Repository {
-    public struct Summary: Equatable, Hashable, Sendable {
+    @frozen public struct Summary: Equatable, Hashable, Sendable {
         public let id: ID
         public let name: Name
         public let archived: Bool

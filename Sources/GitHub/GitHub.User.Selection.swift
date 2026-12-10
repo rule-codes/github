@@ -1,6 +1,5 @@
 extension GitHub.User {
-    /// Which of the authenticated user's repositories a listing holds: GitHub's `type` parameter of `/user/repos`.
-    public enum Selection: String, Equatable, Hashable, Sendable {
+    @frozen public enum Selection: String, Equatable, Hashable, Sendable {
         case all
         case owner
         case `public`

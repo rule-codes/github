@@ -5,17 +5,10 @@
     #endif
 
     extension GitHub.App {
-        /// The login-keychain item that holds an application's signing key: a generic password whose
-        /// service is the bot's name, whose account is the application identity, and whose secret is
-        /// the PEM.
-        ///
-        /// It is read through swift-keychain's `Keychain.Item.Tool`: no keychain prompt, however often the calling tool is
-        /// rebuilt. The login keychain, not iCloud Keychain: an unsigned command-line tool is refused synchronizable items.
-        public enum Keychain {}
+        @frozen public enum Keychain {}
     }
 
     extension GitHub.App.Keychain {
-        /// The application identity the item records as its account.
         static func identity(service: Swift.String) throws(GitHub.App.Error) -> Swift.String {
             #if os(macOS)
                 let account: Swift.String?
@@ -31,7 +24,6 @@
             #endif
         }
 
-        /// The PEM the item holds.
         static func secret(service: Swift.String) throws(GitHub.App.Error) -> Swift.String {
             #if os(macOS)
                 let kept: Swift.String?
@@ -80,7 +72,6 @@
                 + "service \(service), account <application id>, and deletes the file"
         }
 
-        /// Off macOS there is no login keychain, so the key has to come from a file.
         static func unavailable(service: Swift.String) -> Swift.String {
             "there is no login keychain on this platform to read the \(service) signing key from; "
                 + "pass the path of its PEM file in \(GitHub.App.Variable.key) or as the key path"

@@ -1,5 +1,5 @@
 extension GitHub.Workflow.Dispatch {
-    public struct Client: Sendable {
+    @frozen public struct Client: Sendable {
         public var dispatch: @Sendable (GitHub.Workflow.Dispatch) async throws(Either<Async.Lifecycle.Error, Error>) -> Void
 
         public init(

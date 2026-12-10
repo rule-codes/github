@@ -3,7 +3,7 @@
 
     extension GitHub.App {
 
-        public enum Error: Swift.Error, Equatable, CustomStringConvertible {
+        @frozen public enum Error: Swift.Error, Equatable, CustomStringConvertible {
 
             case identity
 

@@ -8,7 +8,7 @@
 
     extension GitHub {
 
-        public struct App: Sendable {
+        @frozen public struct App: Sendable {
 
             public let identity: Swift.String
 
@@ -26,10 +26,6 @@
 
     extension GitHub.App {
 
-        /// Resolves the identity and signing key. The key is the `keyPath` argument, else the file
-        /// `GITHUB_APP_PRIVATE_KEY_PATH` names, else the login-keychain item whose service is
-        /// `name`. The identity is the argument, else `GITHUB_APP_ID`, else that item's account.
-        /// `name` also names the token cache directory under `~/.config`.
         public static func resolve(
             identity argument: Swift.String?,
             keyPath: File.Path?,

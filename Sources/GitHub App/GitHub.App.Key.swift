@@ -4,9 +4,7 @@
 
     extension GitHub.App {
 
-        /// Where the application's signing key lives: a PEM file named on the command line or in
-        /// the environment, or the operator's login keychain.
-        public enum Key: Sendable, Equatable {
+        @frozen public enum Key: Sendable, Equatable {
 
             case file(File)
 
@@ -16,7 +14,6 @@
 
     extension GitHub.App.Key {
 
-        /// The PEM-armoured private key.
         func pem() throws(GitHub.App.Error) -> Swift.String {
             switch self {
             case .file(let file):

@@ -1,6 +1,5 @@
 extension GitHub.Repository {
-    /// What a listing of repositories is sorted by.
-    public enum Sort: String, Equatable, Hashable, Sendable {
+    @frozen public enum Sort: String, Equatable, Hashable, Sendable {
         case created
         case updated
         case pushed

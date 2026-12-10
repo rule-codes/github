@@ -1,5 +1,5 @@
 extension GitHub.Webhook {
-    public struct Run: Equatable, Hashable, Sendable {
+    @frozen public struct Run: Equatable, Hashable, Sendable {
         public let action: String
         public let repository: GitHub.Repository.Slug
         public let `private`: Bool

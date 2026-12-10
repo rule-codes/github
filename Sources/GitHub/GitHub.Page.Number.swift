@@ -1,5 +1,5 @@
 extension GitHub.Page {
-    public struct Number: Equatable, Hashable, Sendable {
+    @frozen public struct Number: Equatable, Hashable, Sendable {
 
         public let rawValue: UInt
 

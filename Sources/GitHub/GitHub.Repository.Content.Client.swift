@@ -1,6 +1,5 @@
 extension GitHub.Repository.Content {
-    public struct Client<Failure: Swift.Error>: Sendable {
-        /// What the path names, or `nil` when the repository has nothing there.
+    @frozen public struct Client<Failure: Swift.Error>: Sendable {
         public var get: @Sendable (GitHub.Repository.Content) async throws(Failure) -> GitHub.Repository.Entry?
 
         public init(

@@ -1,7 +1,7 @@
 public import Tagged
 
 extension GitHub {
-    public enum Organization: Sendable {}
+    @frozen public enum Organization: Sendable {}
 }
 
 extension GitHub.Organization {

@@ -1,6 +1,5 @@
 extension GitHub.Organization {
-    /// A request for one page of an organization's repositories: `GET /orgs/{org}/repos`.
-    public struct Repositories: Equatable, Hashable, Sendable {
+    @frozen public struct Repositories: Equatable, Hashable, Sendable {
         public let organization: GitHub.Organization.Name
         public let type: GitHub.Organization.Selection
         public let page: GitHub.Page.Number

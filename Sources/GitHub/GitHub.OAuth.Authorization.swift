@@ -1,11 +1,8 @@
 public import IETF_RFC_3986
 
 extension GitHub.OAuth {
-    /// What the authorization page a user is sent to asks for: `GET https://github.com/login/oauth/authorize`.
-    public struct Authorization: Equatable, Hashable, Sendable {
-        /// The OAuth app's client ID.
+    @frozen public struct Authorization: Equatable, Hashable, Sendable {
         public let client: String
-        /// Where GitHub sends the user back, with the code.
         public let redirect: IETF.RFC.`3986`.URI
         public let scopes: [String]
         public let state: String

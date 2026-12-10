@@ -41,6 +41,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/keychain", branch: "main", traits: ["Process"]),
+        .package(url: "https://github.com/rule-codes/order", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/signature", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
@@ -54,6 +55,7 @@ let package = Package(
                 .product(name: "Email", package: "email"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "Order", package: "order"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
@@ -82,6 +84,7 @@ let package = Package(
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
+                .product(name: "Order", package: "order"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
@@ -127,6 +130,7 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 8288", package: "ietf-rfc-8288"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Order", package: "order"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
