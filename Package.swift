@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "GitHub", targets: ["GitHub"]),
         .library(name: "GitHub App", targets: ["GitHub App"]),
         .library(name: "GitHub HTTP Client", targets: ["GitHub HTTP Client"]),
+        .library(name: "GitHub Webhook", targets: ["GitHub Webhook"]),
     ],
     traits: [
         .trait(name: "App", description: "A GitHub App's installation tokens, signed with a key from a file or the keychain"),
@@ -53,6 +54,20 @@ let package = Package(
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Tagged", package: "tagged"),
+            ]
+        ),
+        .target(
+            name: "GitHub Webhook",
+            dependencies: [
+                .target(name: "GitHub"),
+                .product(name: "JSON", package: "json"),
+            ]
+        ),
+        .testTarget(
+            name: "GitHub Webhook Tests",
+            dependencies: [
+                .target(name: "GitHub"),
+                .target(name: "GitHub Webhook"),
             ]
         ),
         .testTarget(
