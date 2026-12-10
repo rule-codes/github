@@ -30,6 +30,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-2104", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
@@ -60,6 +61,7 @@ let package = Package(
             name: "GitHub Webhook",
             dependencies: [
                 .target(name: "GitHub"),
+                .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),
                 .product(name: "JSON", package: "json"),
             ]
         ),

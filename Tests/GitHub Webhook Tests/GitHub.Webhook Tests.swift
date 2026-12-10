@@ -64,4 +64,39 @@ import Testing
         #expect(GitHub.Webhook.Issue(body("")) == nil)
         #expect(GitHub.Webhook.Issue(Array("[]".utf8)) == nil)
     }
+
+    /// RFC 4231's second test case: the key "Jefe" and the message "what do ya want for nothing?".
+    @Test func `a signature is the HMAC-SHA-256 of the body with the secret`() {
+        let body = Array("what do ya want for nothing?".utf8)
+        let signature = "sha256=5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+        #expect(GitHub.Webhook.Signature(of: body, secret: "Jefe").text == signature)
+        #expect(GitHub.Webhook.Signature.verifies(signature, body: body, secret: "Jefe"))
+        #expect(!GitHub.Webhook.Signature.verifies(signature, body: body, secret: "jefe"))
+        #expect(!GitHub.Webhook.Signature.verifies(signature, body: body + [0x20], secret: "Jefe"))
+        #expect(!GitHub.Webhook.Signature.verifies("sha256=00", body: body, secret: "Jefe"))
+        #expect(!GitHub.Webhook.Signature.verifies("", body: body, secret: "Jefe"))
+    }
+
+    @Test func `a push delivery is read, and says whether it went to the default branch`() {
+        func push(ref: String, private: String = #","private":false"#, name: String = "octo/widgets") -> [UInt8] {
+            Array(#"{"ref":"\#(ref)","after":"0123456789abcdef0123456789abcdef01234567","repository":{"full_name":"\#(name)","default_branch":"main"\#(`private`)}}"#.utf8)
+        }
+        let read = GitHub.Webhook.Push(push(ref: "refs/heads/main"))
+        #expect(
+            read
+                == GitHub.Webhook.Push(
+                    ref: "refs/heads/main",
+                    after: "0123456789abcdef0123456789abcdef01234567",
+                    repository: GitHub.Repository.Slug("octo/widgets")!,
+                    private: false,
+                    branch: "main"
+                )
+        )
+        #expect(read?.isDefault == true)
+        #expect(GitHub.Webhook.Push(push(ref: "refs/heads/other"))?.isDefault == false)
+        #expect(GitHub.Webhook.Push(push(ref: "refs/tags/main"))?.isDefault == false)
+        #expect(GitHub.Webhook.Push(push(ref: "refs/heads/main", private: ""))?.private == true)
+        #expect(GitHub.Webhook.Push(push(ref: "refs/heads/main", name: "octo/..")) == nil)
+        #expect(GitHub.Webhook.Push(Array("not json".utf8)) == nil)
+    }
 }

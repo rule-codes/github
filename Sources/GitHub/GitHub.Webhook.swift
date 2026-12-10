@@ -1,10 +1,8 @@
 extension GitHub {
-    /// GitHub webhook signature verification (`X-Hub-Signature-256`) and typed event payloads.
     public enum Webhook {
         public static let signatureHeader = "X-Hub-Signature-256"
         public static let eventHeader = "X-GitHub-Event"
 
-        /// Decodes a `sha256=<64-hex-chars>` header value into its 32-byte digest.
         public static func parseSignature(_ header: String) -> [UInt8]? {
             let prefix = "sha256="
             guard header.hasPrefix(prefix) else { return nil }
@@ -23,29 +21,33 @@ extension GitHub {
             return out
         }
 
-        /// Constant-time comparison of `header` (`sha256=<hex>`) against `expected` 32-byte HMAC-SHA256 digest.
         public static func verify(signature header: String, expected: [UInt8]) -> Bool {
             guard let actual = parseSignature(header), actual.count == expected.count else {
                 return false
             }
             var diff: UInt8 = 0
-            for index in 0..<actual.count {
+            for index in actual.indices {
                 diff |= actual[index] ^ expected[index]
             }
             return diff == 0
         }
 
-        /// A typed GitHub `push` webhook event payload.
         public struct Push: Equatable, Hashable, Sendable {
             public let ref: String
             public let after: String
             public let repository: GitHub.Repository.Slug
+            public let `private`: Bool
+            public let branch: String
 
-            public init(ref: String, after: String, repository: GitHub.Repository.Slug) {
+            public init(ref: String, after: String, repository: GitHub.Repository.Slug, private: Bool, branch: String) {
                 self.ref = ref
                 self.after = after
                 self.repository = repository
+                self.private = `private`
+                self.branch = branch
             }
+
+            public var isDefault: Bool { !branch.isEmpty && ref == "refs/heads/\(branch)" }
         }
 
         private static func hexValue(_ byte: UInt8) -> UInt8? {
