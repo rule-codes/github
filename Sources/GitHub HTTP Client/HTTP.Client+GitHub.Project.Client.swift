@@ -61,7 +61,10 @@
                 throw .graphql(reason)
             }
             let id = json["data"]["addProjectV2ItemById"]["item"]["id"]
-            guard id.isString, !String(id).isEmpty else { throw .graphql(reason) }
+            guard id.isString, !String(id).isEmpty else {
+                let refused = (json["errors"].array ?? []).contains { String($0["type"]) == "FORBIDDEN" }
+                throw refused ? .forbidden(reason) : .graphql(reason)
+            }
             return .init(id: String(id))
         }
     }

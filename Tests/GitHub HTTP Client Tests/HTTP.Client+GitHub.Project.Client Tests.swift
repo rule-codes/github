@@ -56,8 +56,17 @@
         }
 
         @Test
-        func `an answer of 403 is forbidden`() async throws {
-            let http = HTTP.Client.answered { _ in .init(status: .forbidden, content: [Byte](utf8: "{}")) }
+        func `an answer of 403, or of 200 with an error of type FORBIDDEN, is forbidden`() async throws {
+            for (status, body) in [
+                (IETF.RFC.`9110`.Status.forbidden, "{}"),
+                (.ok, #"{"data":{"addProjectV2ItemById":null},"errors":[{"type":"FORBIDDEN"}]}"#),
+            ] {
+                try await Self.forbidden(status, body)
+            }
+        }
+
+        static func forbidden(_ status: IETF.RFC.`9110`.Status, _ body: String) async throws {
+            let http = HTTP.Client.answered { _ in .init(status: status, content: [Byte](utf8: body)) }
 
             do {
                 _ = try await Client(http: http, token: "secret").add(Self.request)
