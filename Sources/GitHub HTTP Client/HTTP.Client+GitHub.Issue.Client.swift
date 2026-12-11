@@ -57,7 +57,7 @@
                     for page in 1...Self.pages {
                         var query = "?per_page=\(Self.size)&page=\(page)"
                         if let since = request.since { query += "&since=\(since.description)" }
-                        let response = try await Self.send(.get, in: request.repository, "/issues/\(request.number)/comments" + query, nil, over: http, token: token)
+                        let response = try await Self.send(.get, in: request.repository, "/issues/\(request.number.underlying)/comments" + query, nil, over: http, token: token)
                         let read: [GitHub.Issue.Comments.Entry]
                         do throws(GitHub.Issue.Error) {
                             read = try Self.entries(response.content)
@@ -113,7 +113,6 @@
             return response
         }
 
-        /// The most pages of comments read for one issue, and the comments on a page.
         static var pages: Int { 10 }
 
         static var size: Int { 100 }
@@ -139,9 +138,9 @@
                 let app = element["performed_via_github_app"]["slug"]
                 entries.append(
                     .init(
-                        id: id,
+                        id: .init(id),
                         body: String(element["body"]),
-                        author: String(element["user"]["login"]),
+                        author: .init(String(element["user"]["login"])),
                         association: String(element["author_association"]),
                         app: app.isString ? String(app) : nil,
                         created: created,

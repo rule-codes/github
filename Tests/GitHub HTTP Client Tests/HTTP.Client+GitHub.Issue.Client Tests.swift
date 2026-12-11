@@ -139,13 +139,13 @@
             }
 
             let comments = try await Client(http: http, token: "secret").comments(
-                .init(repository: Self.repository, number: 7, since: try IETF.RFC.`3339`.DateTime("2026-12-11T08:00:00Z"))
+                .init(repository: Self.repository, number: .init(7), since: try IETF.RFC.`3339`.DateTime("2026-12-11T08:00:00Z"))
             )
 
-            #expect(comments.map(\.id) == [1, 2])
+            #expect(comments.map(\.id.underlying) == [1, 2])
             #expect(comments.map(\.app) == ["claude", nil])
             #expect(comments.map(\.association) == ["MEMBER", "NONE"])
-            #expect(comments.map(\.author) == ["coen", "someone"])
+            #expect(comments.map(\.author.underlying) == ["coen", "someone"])
             #expect(comments[0].created == (try IETF.RFC.`3339`.DateTime("2026-12-11T08:01:02Z")))
         }
     }
