@@ -3,6 +3,7 @@
     public import GitHub
     public import HTTP
     public import HTTP_Client
+    import IETF_RFC_3339
     import IETF_RFC_9110
     import JSON
     import Tagged
@@ -50,6 +51,23 @@
                         over: http,
                         token: token
                     )
+                },
+                comments: { (request: GitHub.Issue.Comments) async throws(Failure) -> [GitHub.Issue.Comments.Entry] in
+                    var entries: [GitHub.Issue.Comments.Entry] = []
+                    for page in 1...Self.pages {
+                        var query = "?per_page=\(Self.size)&page=\(page)"
+                        if let since = request.since { query += "&since=\(since.description)" }
+                        let response = try await Self.send(.get, in: request.repository, "/issues/\(request.number)/comments" + query, nil, over: http, token: token)
+                        let read: [GitHub.Issue.Comments.Entry]
+                        do throws(GitHub.Issue.Error) {
+                            read = try Self.entries(response.content)
+                        } catch {
+                            throw .right(error)
+                        }
+                        entries += read
+                        if read.count < Self.size { break }
+                    }
+                    return entries
                 }
             )
         }
@@ -62,7 +80,7 @@
             _ method: IETF.RFC.`9110`.Method,
             in repository: GitHub.Repository.Slug,
             _ path: String,
-            _ members: [(String, JSON)],
+            _ members: [(String, JSON)]?,
             over http: HTTP.Client,
             token: String
         ) async throws(Failure) -> IETF.RFC.`9110`.Message.Response<[Byte]> {
@@ -72,7 +90,7 @@
                     method,
                     "\(GitHub.Wire.origin)/repos/\(slug)\(path)",
                     token: token,
-                    content: JSON.object(members).serialize(as: [UInt8].self).map { Byte($0) }
+                    content: members.map { JSON.object($0).serialize(as: [UInt8].self).map { Byte($0) } }
                 )
             else { throw .right(.transport) }
 
@@ -93,6 +111,45 @@
                 }
             }
             return response
+        }
+
+        /// The most pages of comments read for one issue, and the comments on a page.
+        static var pages: Int { 10 }
+
+        static var size: Int { 100 }
+
+        static func entries(_ content: [Byte]?) throws(GitHub.Issue.Error) -> [GitHub.Issue.Comments.Entry] {
+            guard let content else { throw .malformedResponse }
+            let json: JSON
+            do throws(JSON.Error) {
+                json = try JSON.parse(content)
+            } catch {
+                throw .malformedResponse
+            }
+            guard let elements = json.array else { throw .malformedResponse }
+            var entries: [GitHub.Issue.Comments.Entry] = []
+            for element in elements {
+                guard let id = Int64(element["id"]), element["body"].isString, element["user"]["login"].isString else { throw .malformedResponse }
+                let created: IETF.RFC.`3339`.DateTime
+                do throws(IETF.RFC.`3339`.DateTime.Error) {
+                    created = try IETF.RFC.`3339`.DateTime(String(element["created_at"]))
+                } catch {
+                    throw .malformedResponse
+                }
+                let app = element["performed_via_github_app"]["slug"]
+                entries.append(
+                    .init(
+                        id: id,
+                        body: String(element["body"]),
+                        author: String(element["user"]["login"]),
+                        association: String(element["author_association"]),
+                        app: app.isString ? String(app) : nil,
+                        created: created,
+                        address: String(element["html_url"])
+                    )
+                )
+            }
+            return entries
         }
 
         static func summary(_ content: [Byte]?) throws(GitHub.Issue.Error) -> GitHub.Issue.Summary {

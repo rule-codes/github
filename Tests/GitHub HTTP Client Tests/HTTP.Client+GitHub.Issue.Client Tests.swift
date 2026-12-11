@@ -3,6 +3,7 @@
     import GitHub_HTTP_Client
     import HTTP
     import HTTP_Client
+    import IETF_RFC_3339
     import IETF_RFC_9110
     import JSON
     import Tagged
@@ -117,6 +118,35 @@
                     )
                 }
             }
+        }
+    }
+
+    extension GitHub.Issue.Client.Transport {
+        @Test
+        func `listing comments reads who wrote each, their association and the app it came through`() async throws {
+            let http = HTTP.Client.answered { request in
+                #expect(request.method == .get)
+                #expect(request.target.reference == "https://api.github.com/repos/acme/widgets/issues/7/comments?per_page=100&page=1&since=2026-12-11T08:00:00Z")
+                return Self.answer(
+                    .ok,
+                    #"""
+                    [{"id": 1, "body": "Job 3: done", "user": {"login": "coen"}, "author_association": "MEMBER",
+                      "performed_via_github_app": {"slug": "claude"}, "created_at": "2026-12-11T08:01:02Z", "html_url": "https://x/1"},
+                     {"id": 2, "body": "hi", "user": {"login": "someone"}, "author_association": "NONE",
+                      "performed_via_github_app": null, "created_at": "2026-12-11T08:03:04Z", "html_url": "https://x/2"}]
+                    """#
+                )
+            }
+
+            let comments = try await Client(http: http, token: "secret").comments(
+                .init(repository: Self.repository, number: 7, since: try IETF.RFC.`3339`.DateTime("2026-12-11T08:00:00Z"))
+            )
+
+            #expect(comments.map(\.id) == [1, 2])
+            #expect(comments.map(\.app) == ["claude", nil])
+            #expect(comments.map(\.association) == ["MEMBER", "NONE"])
+            #expect(comments.map(\.author) == ["coen", "someone"])
+            #expect(comments[0].created == (try IETF.RFC.`3339`.DateTime("2026-12-11T08:01:02Z")))
         }
     }
 #endif
