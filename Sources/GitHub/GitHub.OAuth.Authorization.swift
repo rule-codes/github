@@ -1,7 +1,8 @@
 public import IETF_RFC_3986
 
 extension GitHub.OAuth {
-    @frozen public struct Authorization: Equatable, Hashable, Sendable {
+    // UNFROZEN: an OAuth request that may gain parameters, such as a PKCE challenge.
+    public struct Authorization: Equatable, Hashable, Sendable {
         public let client: String
         public let redirect: IETF.RFC.`3986`.URI
         public let scopes: [String]

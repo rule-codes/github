@@ -1,5 +1,6 @@
 extension GitHub.Repository.Stargazers {
-    @frozen public struct Client: Sendable {
+    // UNFROZEN: a client that gains operations.
+    public struct Client: Sendable {
         public var page:
             @Sendable (GitHub.Repository.Stargazers) async throws(Either<Async.Lifecycle.Error, GitHub.Page.Error>) ->
                 GitHub.Traversal.Page<GitHub.Repository.Stargazers, GitHub.Repository.Stargazer>

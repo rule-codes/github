@@ -2,7 +2,7 @@
     public import GitHub
 
     extension GitHub.App {
-        @frozen public enum Variable: Sendable {}
+        public enum Variable: Sendable {}
     }
 
     extension GitHub.App.Variable {

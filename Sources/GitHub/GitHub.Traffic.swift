@@ -1,3 +1,3 @@
 extension GitHub {
-    @frozen public enum Traffic: Sendable {}
+    public enum Traffic: Sendable {}
 }

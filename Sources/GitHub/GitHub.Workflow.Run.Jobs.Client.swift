@@ -1,5 +1,6 @@
 extension GitHub.Workflow.Run.Jobs {
-    @frozen public struct Client: Sendable {
+    // UNFROZEN: a client that gains operations.
+    public struct Client: Sendable {
         public var page:
             @Sendable (GitHub.Workflow.Run.Jobs) async throws(Either<Async.Lifecycle.Error, GitHub.Page.Error>) ->
                 GitHub.Traversal.Page<GitHub.Workflow.Run.Jobs, GitHub.Workflow.Run.Job>

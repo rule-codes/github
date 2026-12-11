@@ -1,7 +1,8 @@
 public import IETF_RFC_3986
 
 extension GitHub.OAuth {
-    @frozen public struct Exchange: Equatable, Hashable, Sendable {
+    // UNFROZEN: an OAuth request that may gain parameters, such as a PKCE verifier.
+    public struct Exchange: Equatable, Hashable, Sendable {
         public let client: String
         public let secret: String
         public let code: String

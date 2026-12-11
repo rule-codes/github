@@ -8,7 +8,7 @@
 
     extension GitHub.App {
 
-        @frozen public enum Clock {}
+        public enum Clock {}
     }
 
     extension GitHub.App.Clock {

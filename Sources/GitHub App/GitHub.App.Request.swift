@@ -7,7 +7,7 @@
 
     extension GitHub.App {
 
-        @frozen public enum Request {}
+        public enum Request {}
     }
 
     extension GitHub.App.Request {

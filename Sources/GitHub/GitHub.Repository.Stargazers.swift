@@ -1,5 +1,6 @@
 extension GitHub.Repository {
-    @frozen public struct Stargazers: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+    public struct Stargazers: Equatable, Hashable, Sendable {
         public let owner: GitHub.Owner.Login
         public let repository: GitHub.Repository.Name
         public let page: GitHub.Page.Number?

@@ -5,7 +5,7 @@
     #endif
 
     extension GitHub.App {
-        @frozen public enum Keychain {}
+        public enum Keychain {}
     }
 
     extension GitHub.App.Keychain {

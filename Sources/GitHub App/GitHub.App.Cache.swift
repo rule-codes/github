@@ -5,7 +5,8 @@
 
     extension GitHub.App {
 
-        @frozen public struct Cache: Sendable {
+        // UNFROZEN: a configuration that may gain settings.
+        public struct Cache: Sendable {
             public let directory: File.Directory
 
             public init(directory: File.Directory) {

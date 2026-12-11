@@ -1,7 +1,8 @@
 public import IETF_RFC_3339
 
 extension GitHub.Traffic {
-    @frozen public struct Sample: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API record; more of its fields may be read.
+    public struct Sample: Equatable, Hashable, Sendable {
         public let timestamp: IETF.RFC.`3339`.DateTime
         public let count: UInt64
         public let uniques: UInt64

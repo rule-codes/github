@@ -1,5 +1,6 @@
 extension GitHub.Project {
-    @frozen public struct Client: Sendable {
+    // UNFROZEN: a client that gains operations.
+    public struct Client: Sendable {
         public var add: @Sendable (AddItem) async throws(Either<Async.Lifecycle.Error, Error>) -> Item
 
         public init(

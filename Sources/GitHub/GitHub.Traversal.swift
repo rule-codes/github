@@ -1,5 +1,5 @@
 extension GitHub {
-    @frozen public enum Traversal: Sendable {}
+    public enum Traversal: Sendable {}
 }
 
 extension GitHub.Traversal {

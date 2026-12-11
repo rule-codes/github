@@ -1,5 +1,6 @@
 extension GitHub.Workflow.Run.Job.Log {
-    @frozen public struct Client: Sendable {
+    // UNFROZEN: a client that gains operations.
+    public struct Client: Sendable {
         public var text: @Sendable (GitHub.Workflow.Run.Job.Log) async throws(Either<Async.Lifecycle.Error, Error>) -> String
 
         public init(

@@ -8,7 +8,8 @@
 
     extension GitHub {
 
-        @frozen public struct App: Sendable {
+        // UNFROZEN: a configuration that may gain settings.
+        public struct App: Sendable {
 
             public let identity: Swift.String
 

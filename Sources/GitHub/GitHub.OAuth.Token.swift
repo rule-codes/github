@@ -1,5 +1,6 @@
 extension GitHub.OAuth {
-    @frozen public struct Token: Equatable, Hashable, Sendable {
+    // UNFROZEN: an OAuth token answer that may gain fields, such as an expiry.
+    public struct Token: Equatable, Hashable, Sendable {
         public let value: String
         public let type: String
         public let scope: String

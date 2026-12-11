@@ -1,5 +1,6 @@
 extension GitHub.Repository.Content {
-    @frozen public struct Client<Failure: Swift.Error>: Sendable {
+    // UNFROZEN: a client that gains operations.
+    public struct Client<Failure: Swift.Error>: Sendable {
         public var get: @Sendable (GitHub.Repository.Content) async throws(Failure) -> GitHub.Repository.Entry?
 
         public init(

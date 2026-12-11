@@ -1,5 +1,5 @@
 extension GitHub {
-    @frozen public enum Webhook {
+    public enum Webhook {
         public static let signatureHeader = "X-Hub-Signature-256"
         public static let eventHeader = "X-GitHub-Event"
 
@@ -32,7 +32,8 @@ extension GitHub {
             return diff == 0
         }
 
-        @frozen public struct Push: Equatable, Hashable, Sendable {
+        // UNFROZEN: a GitHub API record; more of its fields may be read.
+        public struct Push: Equatable, Hashable, Sendable {
             public let ref: String
             public let after: String
             public let repository: GitHub.Repository.Slug

@@ -4,7 +4,8 @@ public import Tagged
 extension GitHub.Issue {
     public typealias Number = Tagged<GitHub.Issue, Int>
 
-    @frozen public struct Comments: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+    public struct Comments: Equatable, Hashable, Sendable {
         public let repository: GitHub.Repository.Slug
         public let number: Number
         public let since: IETF.RFC.`3339`.DateTime?

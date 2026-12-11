@@ -1,7 +1,7 @@
 public import Tagged
 
 extension GitHub {
-    @frozen public enum Workflow: Sendable {}
+    public enum Workflow: Sendable {}
 }
 
 extension GitHub.Workflow {

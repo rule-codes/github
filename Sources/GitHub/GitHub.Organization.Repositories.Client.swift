@@ -1,5 +1,6 @@
 extension GitHub.Organization.Repositories {
-    @frozen public struct Client: Sendable {
+    // UNFROZEN: a client that gains operations.
+    public struct Client: Sendable {
         public var page:
             @Sendable (GitHub.Organization.Repositories) async throws(Either<
                 Async.Lifecycle.Error, GitHub.Page.Error

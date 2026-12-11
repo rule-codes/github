@@ -4,7 +4,8 @@
 
     extension GitHub.App {
 
-        @frozen public enum Key: Sendable, Equatable {
+        // UNFROZEN: the places a key is read from may grow.
+        public enum Key: Sendable, Equatable {
 
             case file(File)
 

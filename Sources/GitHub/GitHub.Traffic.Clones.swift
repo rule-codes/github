@@ -1,5 +1,6 @@
 extension GitHub.Traffic {
-    @frozen public struct Clones: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API record; more of its fields may be read.
+    public struct Clones: Equatable, Hashable, Sendable {
         public let count: UInt64
         public let uniques: UInt64
         public let clones: [GitHub.Traffic.Sample]

@@ -1,5 +1,6 @@
 extension GitHub.Repository {
-    @frozen public struct Content: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+    public struct Content: Equatable, Hashable, Sendable {
         public let organization: GitHub.Organization.Name
         public let repository: GitHub.Repository.Name
         public let path: GitHub.Repository.Path

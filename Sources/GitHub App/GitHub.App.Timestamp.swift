@@ -3,7 +3,7 @@
 
     extension GitHub.App {
 
-        @frozen public enum Timestamp {}
+        public enum Timestamp {}
     }
 
     extension GitHub.App.Timestamp {

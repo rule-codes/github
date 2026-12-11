@@ -1,5 +1,6 @@
 extension GitHub.User {
-    @frozen public enum Selection: String, Equatable, Hashable, Sendable {
+    // UNFROZEN: GitHub may add values to this list.
+    public enum Selection: String, Equatable, Hashable, Sendable {
         case all
         case owner
         case `public`

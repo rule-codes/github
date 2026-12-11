@@ -1,5 +1,6 @@
 extension GitHub.Traversal {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    // UNFROZEN: errors gain cases as the client grows.
+    public enum Error: Swift.Error, Sendable, Equatable {
         case cycle
         case duplicate(GitHub.Repository.ID)
         case items

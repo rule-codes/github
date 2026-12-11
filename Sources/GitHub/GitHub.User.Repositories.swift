@@ -2,7 +2,8 @@ public import IETF_RFC_3339
 public import Order
 
 extension GitHub.User {
-    @frozen public struct Repositories: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+    public struct Repositories: Equatable, Hashable, Sendable {
         public let visibility: GitHub.Repository.Visibility?
         public let affiliation: String?
         public let type: GitHub.User.Selection?

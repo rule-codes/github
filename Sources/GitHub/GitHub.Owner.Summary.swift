@@ -1,7 +1,8 @@
 public import IETF_RFC_3986
 
 extension GitHub.Owner {
-    @frozen public struct Summary: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API record; more of its fields may be read.
+    public struct Summary: Equatable, Hashable, Sendable {
         public let id: ID
         public let login: Login
         public let node: String

@@ -1,5 +1,6 @@
 extension GitHub.Workflow {
-    @frozen public struct Dispatch: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+    public struct Dispatch: Equatable, Hashable, Sendable {
         public let repository: GitHub.Repository.Slug
         public let workflow: GitHub.Workflow.Identifier
         public let ref: String

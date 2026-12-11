@@ -1,5 +1,6 @@
 extension GitHub.Traversal {
-    @frozen public enum Duplicate: Equatable, Hashable, Sendable {
+    // UNFROZEN: the ways to treat a duplicate may grow.
+    public enum Duplicate: Equatable, Hashable, Sendable {
         case preserve
         case first
         case last

@@ -1,5 +1,6 @@
 extension GitHub.Repository {
-    @frozen public enum Sort: String, Equatable, Hashable, Sendable {
+    // UNFROZEN: GitHub may add values to this list.
+    public enum Sort: String, Equatable, Hashable, Sendable {
         case created
         case updated
         case pushed

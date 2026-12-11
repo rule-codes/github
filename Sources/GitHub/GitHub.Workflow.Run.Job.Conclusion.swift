@@ -1,5 +1,6 @@
 extension GitHub.Workflow.Run.Job {
-    @frozen public enum Conclusion: String, CaseIterable, Hashable, Sendable {
+    // UNFROZEN: GitHub may add values to this list.
+    public enum Conclusion: String, CaseIterable, Hashable, Sendable {
         case success
         case failure
         case cancelled

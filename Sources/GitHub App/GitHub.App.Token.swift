@@ -4,7 +4,8 @@
 
     extension GitHub.App {
 
-        @frozen public struct Token: Sendable, Equatable, JSON.Serializable {
+        // UNFROZEN: a GitHub API record; more of its fields may be read.
+        public struct Token: Sendable, Equatable, JSON.Serializable {
 
             public let value: Swift.String
 

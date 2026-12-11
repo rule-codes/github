@@ -1,11 +1,12 @@
 extension GitHub {
-    @frozen public enum Issue {
+    public enum Issue {
         @frozen public enum State: String, Equatable, Hashable, Sendable {
             case open
             case closed
         }
 
-        @frozen public struct Summary: Equatable, Hashable, Sendable {
+        // UNFROZEN: a GitHub API record; more of its fields may be read.
+        public struct Summary: Equatable, Hashable, Sendable {
             public let number: Int
             public let nodeID: String
             public let title: String
@@ -19,7 +20,8 @@ extension GitHub {
             }
         }
 
-        @frozen public struct Create: Equatable, Hashable, Sendable {
+        // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+        public struct Create: Equatable, Hashable, Sendable {
             public let repository: GitHub.Repository.Slug
             public let title: String
             public let body: String
@@ -38,7 +40,8 @@ extension GitHub {
             }
         }
 
-        @frozen public struct Comment: Equatable, Hashable, Sendable {
+        // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+        public struct Comment: Equatable, Hashable, Sendable {
             public let repository: GitHub.Repository.Slug
             public let number: Int
             public let body: String
@@ -50,7 +53,8 @@ extension GitHub {
             }
         }
 
-        @frozen public struct Update: Equatable, Hashable, Sendable {
+        // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+        public struct Update: Equatable, Hashable, Sendable {
             public let repository: GitHub.Repository.Slug
             public let number: Int
             public let state: State

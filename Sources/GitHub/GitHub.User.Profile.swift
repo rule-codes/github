@@ -3,7 +3,8 @@ public import IETF_RFC_3339
 public import IETF_RFC_3986
 
 extension GitHub.User {
-    @frozen public struct Profile: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API record; more of its fields may be read.
+    public struct Profile: Equatable, Hashable, Sendable {
         public let id: GitHub.User.ID
         public let login: GitHub.User.Login
         public let name: String?

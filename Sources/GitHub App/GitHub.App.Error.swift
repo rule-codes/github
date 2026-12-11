@@ -3,7 +3,8 @@
 
     extension GitHub.App {
 
-        @frozen public enum Error: Swift.Error, Equatable, CustomStringConvertible {
+        // UNFROZEN: errors gain cases as the client grows.
+        public enum Error: Swift.Error, Equatable, CustomStringConvertible {
 
             case identity
 

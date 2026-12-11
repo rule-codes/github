@@ -1,5 +1,6 @@
 extension GitHub.User.Authenticated {
-    @frozen public struct Client<Failure: Swift.Error>: Sendable {
+    // UNFROZEN: a client that gains operations.
+    public struct Client<Failure: Swift.Error>: Sendable {
         public var profile: @Sendable (GitHub.User.Authenticated) async throws(Failure) -> GitHub.User.Profile
         public var emails: @Sendable (GitHub.User.Authenticated) async throws(Failure) -> [GitHub.User.Email]
 

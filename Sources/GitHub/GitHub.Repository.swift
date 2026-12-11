@@ -1,7 +1,7 @@
 public import Tagged
 
 extension GitHub {
-    @frozen public enum Repository: Sendable {}
+    public enum Repository: Sendable {}
 }
 
 extension GitHub.Repository {

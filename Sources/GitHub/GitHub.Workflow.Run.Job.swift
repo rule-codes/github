@@ -1,7 +1,8 @@
 public import IETF_RFC_3339
 
 extension GitHub.Workflow.Run {
-    @frozen public struct Job: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API record; more of its fields may be read.
+    public struct Job: Equatable, Hashable, Sendable {
         public let id: UInt64?
         public let name: String
         public let queued: IETF.RFC.`3339`.DateTime?

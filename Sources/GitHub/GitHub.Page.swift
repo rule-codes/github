@@ -1,3 +1,3 @@
 extension GitHub {
-    @frozen public enum Page: Sendable {}
+    public enum Page: Sendable {}
 }

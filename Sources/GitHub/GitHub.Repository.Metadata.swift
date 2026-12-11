@@ -2,7 +2,8 @@ public import IETF_RFC_3339
 public import IETF_RFC_3986
 
 extension GitHub.Repository {
-    @frozen public struct Metadata: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API record; more of its fields may be read.
+    public struct Metadata: Equatable, Hashable, Sendable {
         public let id: ID
         public let node: String
         public let name: Name

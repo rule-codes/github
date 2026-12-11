@@ -1,5 +1,6 @@
 extension GitHub.Webhook {
-    @frozen public struct Run: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API record; more of its fields may be read.
+    public struct Run: Equatable, Hashable, Sendable {
         public let action: String
         public let repository: GitHub.Repository.Slug
         public let `private`: Bool

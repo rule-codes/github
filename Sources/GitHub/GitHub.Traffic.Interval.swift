@@ -1,5 +1,6 @@
 extension GitHub.Traffic {
-    @frozen public enum Interval: String, Equatable, Hashable, Sendable {
+    // UNFROZEN: GitHub may add values to this list.
+    public enum Interval: String, Equatable, Hashable, Sendable {
         case day
         case week
     }

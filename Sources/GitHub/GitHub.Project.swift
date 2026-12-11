@@ -1,6 +1,7 @@
 extension GitHub {
-    @frozen public enum Project {
-        @frozen public struct AddItem: Equatable, Hashable, Sendable {
+    public enum Project {
+        // UNFROZEN: a GitHub API request; more of its parameters may be sent.
+        public struct AddItem: Equatable, Hashable, Sendable {
             public let projectNodeID: String
             public let contentNodeID: String
 
@@ -18,7 +19,8 @@ extension GitHub {
                 """
         }
 
-        @frozen public struct Item: Equatable, Hashable, Sendable {
+        // UNFROZEN: a GitHub API record; more of its fields may be read.
+        public struct Item: Equatable, Hashable, Sendable {
             public let id: String
 
             public init(id: String) {
@@ -26,7 +28,8 @@ extension GitHub {
             }
         }
 
-        @frozen public enum Error: Swift.Error, Equatable, Hashable, Sendable {
+        // UNFROZEN: errors gain cases as the client grows.
+        public enum Error: Swift.Error, Equatable, Hashable, Sendable {
             case forbidden(String)
             case graphql(String)
             case transport(String)

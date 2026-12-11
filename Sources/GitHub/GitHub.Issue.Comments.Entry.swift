@@ -2,7 +2,8 @@ public import IETF_RFC_3339
 public import Tagged
 
 extension GitHub.Issue.Comments {
-    @frozen public struct Entry: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API record; more of its fields may be read.
+    public struct Entry: Equatable, Hashable, Sendable {
         public let id: ID
         public let body: String
         public let author: GitHub.User.Login

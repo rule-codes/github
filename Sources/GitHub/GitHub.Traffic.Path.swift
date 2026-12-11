@@ -1,7 +1,8 @@
 public import IETF_RFC_3986
 
 extension GitHub.Traffic {
-    @frozen public struct Path: Equatable, Hashable, Sendable {
+    // UNFROZEN: a GitHub API record; more of its fields may be read.
+    public struct Path: Equatable, Hashable, Sendable {
         public let path: IETF.RFC.`3986`.URI.Path
         public let title: String
         public let count: UInt64
