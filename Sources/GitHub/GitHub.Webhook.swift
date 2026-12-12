@@ -23,28 +23,41 @@ extension GitHub.Webhook {
     public static let eventHeader = "X-GitHub-Event"
 
     public static func parseSignature(_ header: String) -> [UInt8]? {
-        let prefix = "sha256="
-        guard header.hasPrefix(prefix) else { return nil }
-        let hex = Array(header.dropFirst(prefix.count).utf8)
-        guard hex.count == 64 else { return nil }
         var out: [UInt8] = []
         out.reserveCapacity(32)
-        var index = 0
-        while index < 64 {
-            guard let hi = digit(hex[index]), let lo = digit(hex[index + 1]) else { return nil }
-            out.append((hi << 4) | lo)
-            index += 2
-        }
+        guard hexadecimal(header, { out.append($0) }) else { return nil }
         return out
     }
 
     public static func verify(signature header: String, expected: [UInt8]) -> Bool {
-        guard let actual = parseSignature(header), actual.count == expected.count else { return false }
+        guard expected.count == 32 else { return false }
         var diff: UInt8 = 0
-        for index in actual.indices {
-            diff |= actual[index] ^ expected[index]
-        }
+        var index = 0
+        guard
+            hexadecimal(
+                header,
+                { byte in
+                    diff |= byte ^ expected[index]
+                    index += 1
+                }
+            )
+        else { return false }
         return diff == 0
+    }
+
+    private static func hexadecimal(_ header: String, _ byte: (UInt8) -> Void) -> Bool {
+        let prefix = "sha256="
+        guard header.hasPrefix(prefix) else { return false }
+        let hex = header.utf8.dropFirst(prefix.utf8.count)
+        guard hex.count == 64 else { return false }
+        var position = hex.startIndex
+        while position != hex.endIndex {
+            let next = hex.index(after: position)
+            guard let hi = digit(hex[position]), let lo = digit(hex[next]) else { return false }
+            byte((hi << 4) | lo)
+            position = hex.index(after: next)
+        }
+        return true
     }
 
     private static func digit(_ byte: UInt8) -> UInt8? {
