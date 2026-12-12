@@ -27,12 +27,5 @@ extension GitHub {
                 self.id = id
             }
         }
-
-        // UNFROZEN: errors gain cases as the client grows.
-        public enum Error: Swift.Error, Equatable, Hashable, Sendable {
-            case forbidden(String)
-            case graphql(String)
-            case transport(String)
-        }
     }
 }

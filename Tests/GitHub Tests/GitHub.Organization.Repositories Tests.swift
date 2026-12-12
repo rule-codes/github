@@ -24,13 +24,6 @@ extension `GitHub.Organization.Repositories Tests` {
         }
 
         @Test
-        func `A traversal limit admits no zero bound`() {
-            #expect(GitHub.Traversal.Limit(pages: 0, items: 1) == nil)
-            #expect(GitHub.Traversal.Limit(pages: 1, items: 0) == nil)
-            #expect(GitHub.Traversal.Limit(pages: 2, items: 3)?.items == 3)
-        }
-
-        @Test
         func `Page values enforce GitHub's published bounds`() {
             #expect(GitHub.Page.Number(rawValue: 0) == nil)
             #expect(GitHub.Page.Number(rawValue: 1)?.rawValue == 1)

@@ -178,18 +178,11 @@ let package = Package(
             dependencies: [
                 .target(name: "GitHub"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Async Lifecycle", package: "async"),
-                .product(name: "Either", package: "either"),
                 .product(name: "HTTP", package: "http-router"),
-                .product(name: "HTTP Router", package: "http-router"),
-                .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "HTTP Client Interface", package: "http-client"),
-                .product(name: "Interface", package: "interface"),
-                .product(name: "Operation Walk", package: "operation"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .testTarget(
@@ -199,11 +192,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "HTTP", package: "http-router"),
                 .product(name: "HTTP Client", package: "http-client"),
-                .product(name: "JSON", package: "json"),
-                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "Tagged", package: "tagged"),
             ]
         ),
     ],

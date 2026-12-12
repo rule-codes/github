@@ -24,14 +24,7 @@ extension GitHub.Webhook {
     public static let signatureHeader = "X-Hub-Signature-256"
     public static let eventHeader = "X-GitHub-Event"
 
-    public static func parseSignature(_ header: String) -> [UInt8]? {
-        var out: [UInt8] = []
-        out.reserveCapacity(32)
-        guard hexadecimal(header, { out.append($0) }) else { return nil }
-        return out
-    }
-
-    public static func verify(signature header: String, expected: [UInt8]) -> Bool {
+    static func verify(signature header: String, expected: [UInt8]) -> Bool {
         guard expected.count == 32 else { return false }
         var diff: UInt8 = 0
         var index = 0
