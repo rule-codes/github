@@ -36,7 +36,7 @@ extension GitHub.Webhook {
 
 extension GitHub.Webhook.Signature: LosslessStringConvertible {
     public init?(_ description: String) {
-        guard GitHub.Webhook.parseSignature(description) != nil else { return nil }
+        guard GitHub.Webhook.isSignature(description) else { return nil }
         self.text = description
     }
 

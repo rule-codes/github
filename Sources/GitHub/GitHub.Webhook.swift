@@ -45,6 +45,10 @@ extension GitHub.Webhook {
         return diff == 0
     }
 
+    static func isSignature(_ header: String) -> Bool {
+        hexadecimal(header, { _ in })
+    }
+
     private static func hexadecimal(_ header: String, _ byte: (UInt8) -> Void) -> Bool {
         let prefix = "sha256="
         guard header.hasPrefix(prefix) else { return false }
