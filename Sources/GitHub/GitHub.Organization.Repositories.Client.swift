@@ -28,27 +28,8 @@ extension GitHub.Organization.Repositories.Client {
         let repositories = try await GitHub.Traversal.walk(from: request, limit: limit, page: self.page) {
             repository,
             repositories throws(GitHub.Traversal.Error) in
-            switch duplicate {
-            case .preserve:
-                repositories.append(repository)
-
-            case .first:
-                guard positions[repository.id] == nil else { return }
-                positions[repository.id] = repositories.endIndex
-                repositories.append(repository)
-
-            case .last:
-                if let index = positions[repository.id] {
-                    repositories[index] = repository
-                } else {
-                    positions[repository.id] = repositories.endIndex
-                    repositories.append(repository)
-                }
-
-            case .reject:
-                guard positions[repository.id] == nil else { throw .duplicate(repository.id) }
-                positions[repository.id] = repositories.endIndex
-                repositories.append(repository)
+            if let repeated = GitHub.Traversal.absorb(repository, into: &repositories, positions: &positions, duplicate: duplicate) {
+                throw .duplicate(repeated)
             }
         }
         return order(repositories)

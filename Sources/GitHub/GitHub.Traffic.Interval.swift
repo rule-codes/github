@@ -5,3 +5,13 @@ extension GitHub.Traffic {
         case week
     }
 }
+
+extension GitHub.Traffic.Interval: LosslessStringConvertible {
+    public init?(_ description: String) {
+        self.init(rawValue: description)
+    }
+}
+
+extension GitHub.Traffic.Interval: CustomStringConvertible {
+    public var description: String { rawValue }
+}

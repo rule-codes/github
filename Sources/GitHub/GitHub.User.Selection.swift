@@ -12,3 +12,9 @@ extension GitHub.User {
 extension GitHub.User.Selection: CustomStringConvertible {
     public var description: String { self.rawValue }
 }
+
+extension GitHub.User.Selection: LosslessStringConvertible {
+    public init?(_ description: String) {
+        self.init(rawValue: description)
+    }
+}

@@ -11,3 +11,9 @@ extension GitHub.Repository {
 extension GitHub.Repository.Sort: CustomStringConvertible {
     public var description: String { self.rawValue }
 }
+
+extension GitHub.Repository.Sort: LosslessStringConvertible {
+    public init?(_ description: String) {
+        self.init(rawValue: description)
+    }
+}

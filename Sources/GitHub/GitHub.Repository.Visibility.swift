@@ -10,3 +10,9 @@ extension GitHub.Repository {
 extension GitHub.Repository.Visibility: CustomStringConvertible {
     public var description: String { self.rawValue }
 }
+
+extension GitHub.Repository.Visibility: LosslessStringConvertible {
+    public init?(_ description: String) {
+        self.init(rawValue: description)
+    }
+}

@@ -6,5 +6,6 @@ extension GitHub.Traversal {
         case items
         case page(GitHub.Page.Error)
         case pages
+        case repeated(String)
     }
 }
