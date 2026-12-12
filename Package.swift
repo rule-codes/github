@@ -201,6 +201,7 @@ let package = Package(
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Tagged", package: "tagged"),
             ]

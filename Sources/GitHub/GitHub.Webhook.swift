@@ -1,5 +1,7 @@
 public import HTTP
+public import HTTP_Router
 public import HTTP_Router_Interface
+public import IETF_RFC_9110
 public import Interface
 import JSON
 
@@ -96,5 +98,15 @@ extension GitHub.Webhook {
                 (byte >= 0x30 && byte <= 0x39) || ((byte | 0x20) >= 0x61 && (byte | 0x20) <= 0x7A) || byte == 0x2D || byte == 0x2E
                     || byte == 0x5F
             }
+    }
+}
+
+extension GitHub.Webhook {
+    public static let path = "/webhook"
+
+    public static func answer(_ request: HTTP.Router.Request, with implementation: GitHub.Webhook) async -> HTTP.Router.Response {
+        guard request.method == .post else { return .init(status: .methodNotAllowed) }
+        let mounted = HTTP.Router.Request(method: request.method, target: .init(unchecked: path), headers: request.headers, content: request.content)
+        return await HTTP.answer(mounted, with: implementation)
     }
 }

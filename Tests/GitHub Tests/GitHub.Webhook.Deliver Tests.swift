@@ -54,4 +54,18 @@ extension GitHub.Webhook.Test.Integration {
         #expect(await HTTP.answer(request, with: Self.served(into: pushes)).status == .badRequest)
         #expect(pushes.isEmpty)
     }
+
+    @Test
+    func `a delivery posted where a product mounts the webhook is answered, and another method is not allowed`() async throws {
+        let pushes = Interface.Recording<GitHub.Webhook.Push>()
+        let signature = GitHub.Webhook.Signature(of: Array(Self.payload.utf8), secret: Self.secret)
+        let printed = try GitHub.Webhook.router.request(for: .deliver(Self.payload, signature: signature, event: .push))
+        let mounted = HTTP.Router.Request(method: .post, target: .init(unchecked: "/hooks/github"), headers: printed.headers, content: printed.content)
+
+        #expect(await GitHub.Webhook.answer(mounted, with: Self.served(into: pushes)).status == .noContent)
+        #expect(pushes.calls.count == 1)
+        let fetched = HTTP.Router.Request(method: .get, target: .init(unchecked: "/hooks/github"), headers: printed.headers, content: nil)
+        #expect(await GitHub.Webhook.answer(fetched, with: Self.served(into: pushes)).status == .methodNotAllowed)
+        #expect(pushes.calls.count == 1)
+    }
 }
