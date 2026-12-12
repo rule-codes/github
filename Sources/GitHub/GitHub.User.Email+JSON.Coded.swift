@@ -1,28 +1,40 @@
 import Email
 public import JSON
 
-extension GitHub.User.Email: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([
-            ("email", .string("\(value.email)")),
-            ("primary", .bool(value.primary)),
-            ("verified", .bool(value.verified)),
-            ("visibility", GitHub.Reading.string(value.visibility)),
-        ])
-    }
-
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        Self(
-            email: try GitHub.Reading.address(json["email"]),
-            primary: try GitHub.Reading.flag(json["primary"]),
-            verified: try GitHub.Reading.flag(json["verified"]),
-            visibility: try GitHub.Reading.optional(json["visibility"])
+extension GitHub.User.Email {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("email", JSON.String()),
+            JSON.Member("primary", JSON.Bool()),
+            JSON.Member("verified", JSON.Bool()),
+            JSON.Member("visibility", JSON.Optional(JSON.String()), absent: .some(nil))
         )
+
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.User.Email {
+            let output = try object.parse(&input)
+            return GitHub.User.Email(
+                email: try GitHub.Reading.address(output.0),
+                primary: output.1,
+                verified: output.2,
+                visibility: output.3
+            )
+        }
+
+        public func serialize(_ output: borrowing GitHub.User.Email, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                (GitHub.Reading.text(output.email), output.primary, output.verified, output.visibility),
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.User.Email: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }
 
 extension GitHub.User.Email: GitHub.Listed {}

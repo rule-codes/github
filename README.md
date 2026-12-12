@@ -5,7 +5,7 @@ Use this package when a program talks to GitHub's REST API, or serves GitHub's w
 ## What is written, and what follows
 
 - Per operation, the requirement in the `@Interface` protocol and one typed route, `static var route: HTTP.Route<Input>`, as an extension of the operation's symbol (`GitHub.Branches.Head`): a method, fixed segments, and one part per parameter in the order of the parameters. A repository is the part `GitHub.Repository.Slug.Part` (two segments), a branch name `GitHub.Branch.Part` (its segments, slashes kept), and a paged request its own `Part`, which prints its path and its query.
-- Per type, its JSON coder: `JSON.Serializable` written once for the type, and `JSON.Coded` through `JSON.Serialized`.
+- Per type, its one JSON coder, `X.Coder`, written by hand on `JSON.Object` and `JSON.Member` so that it reads GitHub's text from the token stream without building a `JSON` value; the type is `JSON.Coded` with it.
 - Once for the vendor, `GitHub.Failure` as an `HTTP.Failure`: its refusal reads and writes GitHub's `{"message", "documentation_url"}` with the status. And `GitHub.client(token:agent:version:over:)`: the origin, the bearer token, the `Accept`, `User-Agent` and `X-GitHub-Api-Version` fields.
 - Every other thing follows: each operation's reply from its output's coder, the router of every call (`extension GitHub.API: HTTP.Interface {}`), the client from a send function or a transport, `HTTP.answer(request, with: implementation)` for a server or a fake, and the walk over each paged call.
 

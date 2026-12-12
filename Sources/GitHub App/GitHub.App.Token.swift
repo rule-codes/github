@@ -5,7 +5,7 @@
     extension GitHub.App {
 
         // UNFROZEN: a GitHub API record; more of its fields may be read.
-        public struct Token: Sendable, Equatable, JSON.Serializable {
+        public struct Token: Sendable, Equatable {
 
             public let value: Swift.String
 
@@ -28,23 +28,28 @@
     }
 
     extension GitHub.App.Token {
-        public static func serialize(_ value: Self) -> JSON {
-            [
-                "token": value.value.json,
-                "expires": Swift.Int(value.expires).json,
-            ]
-        }
-
-        public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-            guard let object = json.dictionary else {
-                throw .typeMismatch(expected: "object", got: "non-object")
-            }
-            guard let token = object["token"] else { throw .missingKey("token") }
-            guard let expires = object["expires"] else { throw .missingKey("expires") }
-            return .init(
-                value: try Swift.String.deserialize(token),
-                expires: Swift.Int64(try Swift.Int.deserialize(expires))
+        public struct Coder: JSON.Coding, Sendable {
+            let object = JSON.Object(
+                JSON.Member("token", JSON.String()),
+                JSON.Member("expires", JSON.Number<Swift.Int64>())
             )
+
+            public init() {}
+
+            public var shape: JSON.Shape { object.shape }
+
+            public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.App.Token {
+                let output = try object.parse(&input)
+                return GitHub.App.Token(value: output.0, expires: output.1)
+            }
+
+            public func serialize(_ output: borrowing GitHub.App.Token, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                try object.serialize((output.value, output.expires), into: &buffer)
+            }
         }
+    }
+
+    extension GitHub.App.Token: JSON.Coded {
+        public static var coder: Coder { Coder() }
     }
 #endif

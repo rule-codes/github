@@ -1,5 +1,6 @@
 #if App
     import File_System
+    import JSON
     import Testing
 
     @testable import GitHub_App
@@ -9,6 +10,16 @@
     extension `GitHub.App Tests` {
         @Suite
         struct `GitHub App Tests` {
+
+            @Test
+            func `a cached token keeps its text`() throws {
+                let text = #"{"token":"ghs_1","expires":1797111717}"#
+                let token = try GitHub.App.Token.coder.parse(text)
+                #expect(token == GitHub.App.Token(value: "ghs_1", expires: 1_797_111_717))
+                var written: [Swift.UInt8] = []
+                try GitHub.App.Token.coder.serialize(token, into: &written)
+                #expect(Swift.String(decoding: written, as: Swift.UTF8.self) == text)
+            }
 
             @Test
             func `a missing keychain item names the service and how to import a new key`() {

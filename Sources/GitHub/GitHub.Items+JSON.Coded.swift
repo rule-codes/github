@@ -1,19 +1,25 @@
 public import JSON
 
-extension GitHub.Items: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .array(value.items.map { Item.serialize($0) })
-    }
+extension GitHub.Items {
+    public struct Coder: JSON.Coding {
+        let array = JSON.Array(Item.coder)
 
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        var items: [Item] = []
-        for element in try GitHub.Reading.array(json) {
-            items.append(try Item.deserialize(element))
+        public init() {}
+
+        public var shape: JSON.Shape { array.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Items<Item> {
+            GitHub.Items(try array.parse(&input))
         }
-        return Self(items)
+
+        public func serialize(_ output: borrowing GitHub.Items<Item>, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try array.serialize(output.items, into: &buffer)
+        }
     }
 }
 
+extension GitHub.Items.Coder: Sendable where Item.Coder: Sendable {}
+
 extension GitHub.Items: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }

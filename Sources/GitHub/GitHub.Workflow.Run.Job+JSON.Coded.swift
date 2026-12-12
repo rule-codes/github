@@ -1,34 +1,54 @@
 import IETF_RFC_3339
 public import JSON
 
-extension GitHub.Workflow.Run.Job: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([
-            ("id", value.id.map { JSON.number($0) } ?? .null),
-            ("name", .string(value.name)),
-            ("created_at", value.queued.map { JSON.string("\($0)") } ?? .null),
-            ("started_at", value.started.map { JSON.string("\($0)") } ?? .null),
-            ("completed_at", value.completed.map { JSON.string("\($0)") } ?? .null),
-            ("conclusion", GitHub.Reading.string(value.conclusion?.rawValue)),
-            ("runner_name", GitHub.Reading.string(value.runner)),
-        ])
-    }
-
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        Self(
-            id: Int64(json["id"]).flatMap { UInt64(exactly: $0) },
-            name: try GitHub.Reading.text(json["name"]),
-            queued: try GitHub.Reading.moment(json["created_at"]),
-            started: try GitHub.Reading.moment(json["started_at"]),
-            completed: try GitHub.Reading.moment(json["completed_at"]),
-            conclusion: json["conclusion"].isString ? .init(rawValue: String(json["conclusion"])) : nil,
-            runner: json["runner_name"].isString ? String(json["runner_name"]) : nil
+extension GitHub.Workflow.Run.Job {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("id", JSON.Optional(GitHub.Reading.Count()), absent: .some(nil)),
+            JSON.Member("name", JSON.String()),
+            JSON.Member("created_at", GitHub.Reading.Text(), absent: .some(nil)),
+            JSON.Member("started_at", GitHub.Reading.Text(), absent: .some(nil)),
+            JSON.Member("completed_at", GitHub.Reading.Text(), absent: .some(nil)),
+            JSON.Member("conclusion", GitHub.Reading.Text(), absent: .some(nil)),
+            JSON.Member("runner_name", GitHub.Reading.Text(), absent: .some(nil))
         )
+
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Workflow.Run.Job {
+            let output = try object.parse(&input)
+            return GitHub.Workflow.Run.Job(
+                id: output.0,
+                name: output.1,
+                queued: try GitHub.Reading.moment(output.2),
+                started: try GitHub.Reading.moment(output.3),
+                completed: try GitHub.Reading.moment(output.4),
+                conclusion: output.5.flatMap(GitHub.Workflow.Run.Job.Conclusion.init(rawValue:)),
+                runner: output.6
+            )
+        }
+
+        public func serialize(_ output: borrowing GitHub.Workflow.Run.Job, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                (
+                    output.id,
+                    output.name,
+                    output.queued.map(GitHub.Reading.text),
+                    output.started.map(GitHub.Reading.text),
+                    output.completed.map(GitHub.Reading.text),
+                    output.conclusion?.rawValue,
+                    output.runner
+                ),
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.Workflow.Run.Job: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }
 
 extension GitHub.Workflow.Run.Job: GitHub.Listed {

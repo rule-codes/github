@@ -49,6 +49,6 @@ extension GitHub.Project.Refusal: Coding {
             return
         }
         buffer.status = .ok
-        try GitHub.Reading.write(.object([("errors", .array(messages.map { GitHub.Message.serialize($0) }))]), into: &buffer)
+        try GitHub.Reading.write(messages, with: JSON.Object(JSON.Member("errors", JSON.Array(GitHub.Message.coder))), into: &buffer)
     }
 }

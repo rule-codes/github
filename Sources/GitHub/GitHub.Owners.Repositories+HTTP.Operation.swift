@@ -13,7 +13,7 @@ extension GitHub.Owners.Repositories: HTTP.Operation {
         GitHub.Owner.Repositories.Part()
     }
 
-    public static var reply: HTTP.Reply.Answer<HTTP.Reply.JSON<GitHub.Coder<GitHub.Owner.Repositories.Page>>, GitHub.Project.Refusal> {
+    public static var reply: HTTP.Reply.Answer<HTTP.Reply.JSON<GitHub.Owner.Repositories.Page.Coder>, GitHub.Project.Refusal> {
         .init(HTTP.Reply.JSON(GitHub.Owner.Repositories.Page.coder), or: GitHub.Project.Refusal())
     }
 }

@@ -1,15 +1,29 @@
 public import JSON
 
-extension GitHub.Repository.Reporting: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([("enabled", .bool(value.isEnabled))])
-    }
+extension GitHub.Repository.Reporting {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("enabled", JSON.Bool())
+        )
 
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        Self(isEnabled: try GitHub.Reading.flag(json["enabled"]))
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Reporting {
+            let output = try object.parse(&input)
+            return GitHub.Repository.Reporting(isEnabled: output)
+        }
+
+        public func serialize(_ output: borrowing GitHub.Repository.Reporting, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                output.isEnabled,
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.Repository.Reporting: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }

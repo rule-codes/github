@@ -56,7 +56,7 @@
                 return nil
             }
             do throws(JSON.Error) {
-                let token = try GitHub.App.Token(jsonString: contents)
+                let token = try GitHub.App.Token.coder.parse(contents)
                 return token.isUsable(at: now) ? token : nil
             } catch {
                 return nil
@@ -83,8 +83,14 @@
             }
 
             let file = file(organization: organization, permissions: permissions)
+            var bytes: [Swift.UInt8] = []
+            do throws(JSON.Error) {
+                try GitHub.App.Token.coder.serialize(token, into: &bytes)
+            } catch {
+                throw .cache("cannot write the token cache entry: \(error)")
+            }
             do throws(File.System.Write.Atomic.Error) {
-                try file.write.atomic(token.json.serialize())
+                try file.write.atomic(Swift.String(decoding: bytes, as: Swift.UTF8.self))
             } catch {
                 throw .cache("cannot write the token cache entry: \(error)")
             }

@@ -62,12 +62,12 @@ extension GitHub.API.Test.Integration {
 
     @Test
     func `a repository's secret scanning is read where GitHub shows it`() throws {
-        let shown = JSON.object([("secret_scanning", .object([("status", .string("enabled"))]))])
+        let coder = GitHub.Repository.Security.coder
 
-        #expect(try GitHub.Repository.Security.deserialize(shown) == GitHub.Repository.Security(isScanning: true))
-        #expect(
-            try GitHub.Repository.Security.deserialize(GitHub.Repository.Security.serialize(.init(isScanning: false)))
-                == GitHub.Repository.Security(isScanning: false)
-        )
+        #expect(try coder.parse(#"{"secret_scanning":{"status":"enabled"}}"#) == GitHub.Repository.Security(isScanning: true))
+        var written: [UInt8] = []
+        try coder.serialize(.init(isScanning: false), into: &written)
+        #expect(String(decoding: written, as: UTF8.self) == #"{"secret_scanning":{"status":"disabled"}}"#)
+        #expect(try coder.parse(String(decoding: written, as: UTF8.self)) == GitHub.Repository.Security(isScanning: false))
     }
 }

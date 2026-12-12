@@ -13,7 +13,7 @@ extension GitHub.Projects.Add: HTTP.Operation {
         HTTP.Body.json(GitHub.Project.AddItem.self)
     }
 
-    public static var reply: HTTP.Reply.Answer<HTTP.Reply.JSON<GitHub.Coder<GitHub.Project.Item>>, GitHub.Project.Refusal> {
+    public static var reply: HTTP.Reply.Answer<HTTP.Reply.JSON<GitHub.Project.Item.Coder>, GitHub.Project.Refusal> {
         .init(HTTP.Reply.JSON(GitHub.Project.Item.coder), or: GitHub.Project.Refusal())
     }
 }

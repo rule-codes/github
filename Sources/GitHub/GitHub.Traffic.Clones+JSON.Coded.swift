@@ -1,23 +1,31 @@
 public import JSON
 
-extension GitHub.Traffic.Clones: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([
-            ("count", .number(value.count)),
-            ("uniques", .number(value.uniques)),
-            ("clones", .array(value.clones.map { GitHub.Traffic.Sample.serialize($0) })),
-        ])
-    }
+extension GitHub.Traffic.Clones {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("count", GitHub.Reading.Count()),
+            JSON.Member("uniques", GitHub.Reading.Count()),
+            JSON.Member("clones", JSON.Array(GitHub.Traffic.Sample.coder))
+        )
 
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        var samples: [GitHub.Traffic.Sample] = []
-        for sample in try GitHub.Reading.array(json["clones"]) {
-            samples.append(try GitHub.Traffic.Sample.deserialize(sample))
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Traffic.Clones {
+            let output = try object.parse(&input)
+            return GitHub.Traffic.Clones(count: output.0, uniques: output.1, clones: output.2)
         }
-        return Self(count: try GitHub.Reading.count(json["count"]), uniques: try GitHub.Reading.count(json["uniques"]), clones: samples)
+
+        public func serialize(_ output: borrowing GitHub.Traffic.Clones, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                (output.count, output.uniques, output.clones),
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.Traffic.Clones: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }

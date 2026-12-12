@@ -1,17 +1,30 @@
 public import JSON
 
-extension GitHub.Project.Item: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([("data", .object([("addProjectV2ItemById", .object([("item", .object([("id", .string(value.id))]))]))]))])
-    }
+extension GitHub.Project.Item {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("data", JSON.Object(JSON.Member("addProjectV2ItemById", JSON.Object(JSON.Member("item", JSON.Object(JSON.Member("id", JSON.String())))))))
+        )
 
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        let id = try GitHub.Reading.text(json["data"]["addProjectV2ItemById"]["item"]["id"])
-        guard !id.isEmpty else { throw .typeMismatch(expected: "item id", got: id) }
-        return Self(id: id)
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Project.Item {
+            let output = try object.parse(&input)
+            guard !output.isEmpty else { throw .typeMismatch(expected: "item id", got: output) }
+            return GitHub.Project.Item(id: output)
+        }
+
+        public func serialize(_ output: borrowing GitHub.Project.Item, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                output.id,
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.Project.Item: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }

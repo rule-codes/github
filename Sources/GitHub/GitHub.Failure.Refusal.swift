@@ -42,6 +42,6 @@ extension GitHub.Failure.Refusal: Coding {
             buffer.content = nil
             return
         }
-        try GitHub.Reading.write(message, into: &buffer)
+        try GitHub.Reading.write(message, with: GitHub.Message.coder, into: &buffer)
     }
 }

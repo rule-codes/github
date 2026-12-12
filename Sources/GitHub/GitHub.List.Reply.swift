@@ -24,12 +24,14 @@ extension GitHub.List.Reply: Coding {
     public typealias Body = Never
 
     public func parse(_ input: inout HTTP.Router.Response) throws(HTTP.Router.Error) -> GitHub.List<Request, Item> {
-        var json = try GitHub.Reading.json(input)
-        if let member = Item.member { json = json[member] }
-        var items: [Item] = []
+        guard let content = input.content else { throw .malformed }
+        let items: [Item]
         do throws(JSON.Error) {
-            for element in try GitHub.Reading.array(json) {
-                items.append(try Item.deserialize(element))
+            let elements = JSON.Array(Item.coder)
+            if let member = Item.member {
+                items = try JSON.Object(JSON.Member(member, elements)).parse(content.span)
+            } else {
+                items = try elements.parse(content.span)
             }
         } catch {
             throw .malformed
@@ -40,9 +42,12 @@ extension GitHub.List.Reply: Coding {
     }
 
     public func serialize(_ output: GitHub.List<Request, Item>, into buffer: inout HTTP.Router.Response) throws(HTTP.Router.Error) {
-        let elements = JSON.array(output.items.map { Item.serialize($0) })
-        let json: JSON = Item.member.map { JSON.object([($0, elements)]) } ?? elements
-        try GitHub.Reading.write(json, into: &buffer)
+        let elements = JSON.Array(Item.coder)
+        if let member = Item.member {
+            try GitHub.Reading.write(output.items, with: JSON.Object(JSON.Member(member, elements)), into: &buffer)
+        } else {
+            try GitHub.Reading.write(output.items, with: elements, into: &buffer)
+        }
         buffer.headers.remove(Self.link)
         guard let next = output.next else { return }
         var query = "page=\(next.number)"

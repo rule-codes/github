@@ -1,27 +1,38 @@
 import IETF_RFC_3986
 public import JSON
 
-extension GitHub.OAuth.Exchange: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        var members: [(String, JSON)] = [
-            ("client_id", .string(value.client)),
-            ("client_secret", .string(value.secret)),
-            ("code", .string(value.code)),
-        ]
-        if let redirect = value.redirect { members.append(("redirect_uri", .string("\(redirect)"))) }
-        return .object(members)
-    }
-
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        Self(
-            client: try GitHub.Reading.text(json["client_id"]),
-            secret: try GitHub.Reading.text(json["client_secret"]),
-            code: try GitHub.Reading.text(json["code"]),
-            redirect: json["redirect_uri"].isNull ? nil : try GitHub.Reading.uri(json["redirect_uri"])
+extension GitHub.OAuth.Exchange {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("client_id", JSON.String()),
+            JSON.Member("client_secret", JSON.String()),
+            JSON.Member("code", JSON.String()),
+            JSON.Member("redirect_uri", JSON.Optional(JSON.String(), nulls: .omitted), absent: .some(nil))
         )
+
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.OAuth.Exchange {
+            let output = try object.parse(&input)
+            return GitHub.OAuth.Exchange(
+                client: output.0,
+                secret: output.1,
+                code: output.2,
+                redirect: try GitHub.Reading.uri(output.3)
+            )
+        }
+
+        public func serialize(_ output: borrowing GitHub.OAuth.Exchange, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                (output.client, output.secret, output.code, output.redirect.map(GitHub.Reading.text)),
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.OAuth.Exchange: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }

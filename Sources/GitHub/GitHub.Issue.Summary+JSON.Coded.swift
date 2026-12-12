@@ -1,27 +1,33 @@
 public import JSON
 
-extension GitHub.Issue.Summary: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([
-            ("number", .number(value.number)),
-            ("node_id", .string(value.nodeID)),
-            ("title", .string(value.title)),
-            ("state", .string(value.state.rawValue)),
-        ])
-    }
-
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        let state = try GitHub.Reading.text(json["state"])
-        guard let kind = GitHub.Issue.State(rawValue: state) else { throw .typeMismatch(expected: "state", got: state) }
-        return Self(
-            number: try GitHub.Reading.integer(json["number"]),
-            nodeID: try GitHub.Reading.text(json["node_id"]),
-            title: try GitHub.Reading.text(json["title"]),
-            state: kind
+extension GitHub.Issue.Summary {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("number", JSON.Number<Int>()),
+            JSON.Member("node_id", JSON.String()),
+            JSON.Member("title", JSON.String()),
+            JSON.Member("state", JSON.String())
         )
+
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Issue.Summary {
+            let output = try object.parse(&input)
+            guard let state = GitHub.Issue.State(rawValue: output.3) else { throw .typeMismatch(expected: "state", got: output.3) }
+            return GitHub.Issue.Summary(number: output.0, nodeID: output.1, title: output.2, state: state)
+        }
+
+        public func serialize(_ output: borrowing GitHub.Issue.Summary, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                (output.number, output.nodeID, output.title, output.state.rawValue),
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.Issue.Summary: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }

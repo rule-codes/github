@@ -40,31 +40,31 @@
         @Test
         func `GitHub JSON values counted by hand`() {
             let comparison = GitHub.Branch.Comparison(ahead: 1, behind: 1)
-            Self.record("GitHub.Branch.Comparison.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.Branch.Comparison.serialize(comparison)) }
+            Self.record("GitHub.Branch.Comparison.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(comparison, by: GitHub.Branch.Comparison.coder)) }
             let change = GitHub.Issue.Change(state: .open)
-            Self.record("GitHub.Issue.Change.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.Issue.Change.serialize(change)) }
+            Self.record("GitHub.Issue.Change.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(change, by: GitHub.Issue.Change.coder)) }
             let draft = GitHub.Issue.Draft(title: "a", body: "a")
-            Self.record("GitHub.Issue.Draft.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.Issue.Draft.serialize(draft)) }
+            Self.record("GitHub.Issue.Draft.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(draft, by: GitHub.Issue.Draft.coder)) }
             let note = GitHub.Issue.Note(body: "a")
-            Self.record("GitHub.Issue.Note.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.Issue.Note.serialize(note)) }
+            Self.record("GitHub.Issue.Note.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(note, by: GitHub.Issue.Note.coder)) }
             let summary = GitHub.Issue.Summary(number: 1, nodeID: "a", title: "a", state: .open)
-            Self.record("GitHub.Issue.Summary.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.Issue.Summary.serialize(summary)) }
+            Self.record("GitHub.Issue.Summary.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(summary, by: GitHub.Issue.Summary.coder)) }
             let message = GitHub.Message(message: "a")
-            Self.record("GitHub.Message.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.Message.serialize(message)) }
+            Self.record("GitHub.Message.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(message, by: GitHub.Message.coder)) }
             let exchange = GitHub.OAuth.Exchange(client: "a", secret: "a", code: "a")
-            Self.record("GitHub.OAuth.Exchange.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.OAuth.Exchange.serialize(exchange)) }
+            Self.record("GitHub.OAuth.Exchange.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(exchange, by: GitHub.OAuth.Exchange.coder)) }
             let token = GitHub.OAuth.Token(value: "a", type: "a", scope: "a")
-            Self.record("GitHub.OAuth.Token.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.OAuth.Token.serialize(token)) }
+            Self.record("GitHub.OAuth.Token.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(token, by: GitHub.OAuth.Token.coder)) }
             let addItem = GitHub.Project.AddItem(projectNodeID: "a", contentNodeID: "a")
-            Self.record("GitHub.Project.AddItem.serialize(_:)", expected: 2) { Benchmark.consume(GitHub.Project.AddItem.serialize(addItem)) }
+            Self.record("GitHub.Project.AddItem.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(addItem, by: GitHub.Project.AddItem.coder)) }
             let item = GitHub.Project.Item(id: "a")
-            Self.record("GitHub.Project.Item.serialize(_:)", expected: 4) { Benchmark.consume(GitHub.Project.Item.serialize(item)) }
+            Self.record("GitHub.Project.Item.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(item, by: GitHub.Project.Item.coder)) }
             let referrer = GitHub.Traffic.Referrer(referrer: "a", count: 1, uniques: 1)
-            Self.record("GitHub.Traffic.Referrer.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.Traffic.Referrer.serialize(referrer)) }
+            Self.record("GitHub.Traffic.Referrer.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(referrer, by: GitHub.Traffic.Referrer.coder)) }
             let job = GitHub.Workflow.Run.Job(name: "a")
-            Self.record("GitHub.Workflow.Run.Job.serialize(_:)", expected: 2) { Benchmark.consume(GitHub.Workflow.Run.Job.serialize(job)) }
+            Self.record("GitHub.Workflow.Run.Job.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(job, by: GitHub.Workflow.Run.Job.coder)) }
             let trigger = GitHub.Workflow.Trigger(ref: "a")
-            Self.record("GitHub.Workflow.Trigger.serialize(_:)", expected: 1) { Benchmark.consume(GitHub.Workflow.Trigger.serialize(trigger)) }
+            Self.record("GitHub.Workflow.Trigger.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(trigger, by: GitHub.Workflow.Trigger.coder)) }
         }
     }
 #endif

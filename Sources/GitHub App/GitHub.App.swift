@@ -158,10 +158,7 @@
                 path: "/orgs/\(organization)/installation",
                 token: assertion.compact
             )
-            let identifier: Swift.Int
-            do throws(JSON.Error) {
-                identifier = try Swift.Int.deserialize(response["id"])
-            } catch {
+            guard let identifier = Swift.Int(response["id"]) else {
                 throw .response(
                     "the application is not installed on \(organization), "
                         + "or the installation carries no identity"
@@ -181,14 +178,11 @@
                 fields: permissions.sorted().map(\.field),
                 token: assertion.compact
             )
-            let value: Swift.String
-            let expiry: Swift.String
-            do throws(JSON.Error) {
-                value = try Swift.String.deserialize(response["token"])
-                expiry = try Swift.String.deserialize(response["expires_at"])
-            } catch {
+            guard response["token"].isString, response["expires_at"].isString else {
                 throw .response("GitHub's answer carried no token and expiry pair")
             }
+            let value = Swift.String(response["token"])
+            let expiry = Swift.String(response["expires_at"])
             guard !value.isEmpty else {
                 throw .response("GitHub returned no token for the installation")
             }

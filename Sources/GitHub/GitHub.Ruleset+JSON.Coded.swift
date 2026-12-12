@@ -1,27 +1,34 @@
 public import JSON
 
-extension GitHub.Ruleset: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([
-            ("id", .number(value.id)),
-            ("name", .string(value.name)),
-            ("target", .string(value.target)),
-            ("enforcement", .string(value.enforcement)),
-        ])
-    }
-
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        Self(
-            id: try GitHub.Reading.count(json["id"]),
-            name: try GitHub.Reading.text(json["name"]),
-            target: try GitHub.Reading.text(json["target"]),
-            enforcement: try GitHub.Reading.text(json["enforcement"])
+extension GitHub.Ruleset {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("id", GitHub.Reading.Count()),
+            JSON.Member("name", JSON.String()),
+            JSON.Member("target", JSON.String()),
+            JSON.Member("enforcement", JSON.String())
         )
+
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Ruleset {
+            let output = try object.parse(&input)
+            return GitHub.Ruleset(id: output.0, name: output.1, target: output.2, enforcement: output.3)
+        }
+
+        public func serialize(_ output: borrowing GitHub.Ruleset, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                (output.id, output.name, output.target, output.enforcement),
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.Ruleset: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }
 
 extension GitHub.Ruleset: GitHub.Listed {}

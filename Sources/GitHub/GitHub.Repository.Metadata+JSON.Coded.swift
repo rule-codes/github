@@ -3,100 +3,144 @@ import IETF_RFC_3986
 public import JSON
 import Tagged
 
-extension GitHub.Repository.Metadata: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([
-            ("id", .number(value.id.underlying)),
-            ("node_id", .string(value.node)),
-            ("name", .string(value.name.underlying)),
-            ("full_name", .string(value.slug.description)),
-            ("owner", GitHub.Owner.Summary.serialize(value.owner)),
-            ("html_url", .string("\(value.html)")),
-            ("url", .string("\(value.url)")),
-            ("homepage", value.homepage.map { JSON.string("\($0)") } ?? .null),
-            ("description", GitHub.Reading.string(value.description)),
-            ("private", .bool(value.isPrivate)),
-            ("fork", .bool(value.isFork)),
-            ("archived", .bool(value.isArchived)),
-            ("disabled", .bool(value.isDisabled)),
-            ("is_template", .bool(value.isTemplate)),
-            ("has_issues", .bool(value.hasIssues)),
-            ("has_projects", .bool(value.hasProjects)),
-            ("has_downloads", .bool(value.hasDownloads)),
-            ("has_wiki", .bool(value.hasWiki)),
-            ("has_pages", .bool(value.hasPages)),
-            ("allow_forking", .bool(value.isForkable)),
-            ("language", GitHub.Reading.string(value.language)),
-            ("visibility", .string(value.visibility.rawValue)),
-            ("default_branch", .string(value.branch)),
-            ("topics", .array(value.topics.map { JSON.string($0) })),
-            ("license", value.license.map { GitHub.Repository.License.serialize($0) } ?? .null),
-            ("stargazers_count", .number(value.stargazers)),
-            ("forks_count", .number(value.forks)),
-            ("open_issues_count", .number(value.issues)),
-            ("watchers_count", .number(value.watchers)),
-            ("size", .number(value.size)),
-            ("created_at", .string("\(value.created)")),
-            ("updated_at", .string("\(value.updated)")),
-            ("pushed_at", value.pushed.map { JSON.string("\($0)") } ?? .null),
-            ("security_and_analysis", value.security.map { GitHub.Repository.Security.serialize($0) } ?? .null),
-        ])
-    }
-
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        let visibility = try GitHub.Reading.text(json["visibility"])
-        guard let kind = GitHub.Repository.Visibility(rawValue: visibility) else {
-            throw .typeMismatch(expected: "visibility", got: visibility)
-        }
-        let full = try GitHub.Reading.text(json["full_name"])
-        guard let slug = GitHub.Repository.Slug(full) else { throw .typeMismatch(expected: "owner/name", got: full) }
-        var topics: [String] = []
-        for topic in try GitHub.Reading.array(json["topics"]) {
-            topics.append(try GitHub.Reading.text(topic))
-        }
-        let homepage = try GitHub.Reading.optional(json["homepage"])
-        return Self(
-            id: .init(try GitHub.Reading.count(json["id"])),
-            node: try GitHub.Reading.text(json["node_id"]),
-            name: .init(try GitHub.Reading.text(json["name"])),
-            slug: slug,
-            owner: try GitHub.Owner.Summary.deserialize(json["owner"]),
-            html: try GitHub.Reading.uri(json["html_url"]),
-            url: try GitHub.Reading.uri(json["url"]),
-            homepage: (homepage?.isEmpty ?? true) ? nil : try GitHub.Reading.uri(json["homepage"]),
-            description: try GitHub.Reading.optional(json["description"]),
-            isPrivate: try GitHub.Reading.flag(json["private"]),
-            isFork: try GitHub.Reading.flag(json["fork"]),
-            isArchived: try GitHub.Reading.flag(json["archived"]),
-            isDisabled: try GitHub.Reading.flag(json["disabled"]),
-            isTemplate: try GitHub.Reading.flag(json["is_template"]),
-            hasIssues: try GitHub.Reading.flag(json["has_issues"]),
-            hasProjects: try GitHub.Reading.flag(json["has_projects"]),
-            hasDownloads: try GitHub.Reading.flag(json["has_downloads"]),
-            hasWiki: try GitHub.Reading.flag(json["has_wiki"]),
-            hasPages: try GitHub.Reading.flag(json["has_pages"]),
-            isForkable: try GitHub.Reading.flag(json["allow_forking"]),
-            language: try GitHub.Reading.optional(json["language"]),
-            visibility: kind,
-            branch: try GitHub.Reading.text(json["default_branch"]),
-            topics: topics,
-            license: json["license"].isNull ? nil : try GitHub.Repository.License.deserialize(json["license"]),
-            stargazers: try GitHub.Reading.count(json["stargazers_count"]),
-            forks: try GitHub.Reading.count(json["forks_count"]),
-            issues: try GitHub.Reading.count(json["open_issues_count"]),
-            watchers: try GitHub.Reading.count(json["watchers_count"]),
-            size: try GitHub.Reading.count(json["size"]),
-            created: try GitHub.Reading.time(json["created_at"]),
-            updated: try GitHub.Reading.time(json["updated_at"]),
-            pushed: json["pushed_at"].isNull ? nil : try GitHub.Reading.time(json["pushed_at"]),
-            security: json["security_and_analysis"]["secret_scanning"].isObject
-                ? try GitHub.Repository.Security.deserialize(json["security_and_analysis"]) : nil
+extension GitHub.Repository.Metadata {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("id", GitHub.Reading.Count()),
+            JSON.Member("node_id", JSON.String()),
+            JSON.Member("name", JSON.String()),
+            JSON.Member("full_name", JSON.String()),
+            JSON.Member("owner", GitHub.Owner.Summary.coder),
+            JSON.Member("html_url", JSON.String()),
+            JSON.Member("url", JSON.String()),
+            JSON.Member("homepage", JSON.Optional(JSON.String()), absent: .some(nil)),
+            JSON.Member("description", JSON.Optional(JSON.String()), absent: .some(nil)),
+            JSON.Member("private", JSON.Bool()),
+            JSON.Member("fork", JSON.Bool()),
+            JSON.Member("archived", JSON.Bool()),
+            JSON.Member("disabled", JSON.Bool()),
+            JSON.Member("is_template", JSON.Bool()),
+            JSON.Member("has_issues", JSON.Bool()),
+            JSON.Member("has_projects", JSON.Bool()),
+            JSON.Member("has_downloads", JSON.Bool()),
+            JSON.Member("has_wiki", JSON.Bool()),
+            JSON.Member("has_pages", JSON.Bool()),
+            JSON.Member("allow_forking", JSON.Bool()),
+            JSON.Member("language", JSON.Optional(JSON.String()), absent: .some(nil)),
+            JSON.Member("visibility", JSON.String()),
+            JSON.Member("default_branch", JSON.String()),
+            JSON.Member("topics", JSON.Array(JSON.String())),
+            JSON.Member("license", JSON.Optional(GitHub.Repository.License.coder), absent: .some(nil)),
+            JSON.Member("stargazers_count", GitHub.Reading.Count()),
+            JSON.Member("forks_count", GitHub.Reading.Count()),
+            JSON.Member("open_issues_count", GitHub.Reading.Count()),
+            JSON.Member("watchers_count", GitHub.Reading.Count()),
+            JSON.Member("size", GitHub.Reading.Count()),
+            JSON.Member("created_at", JSON.String()),
+            JSON.Member("updated_at", JSON.String()),
+            JSON.Member("pushed_at", JSON.Optional(JSON.String()), absent: .some(nil)),
+            JSON.Member(
+                "security_and_analysis",
+                JSON.Optional(JSON.Object(JSON.Member("secret_scanning", JSON.Optional(JSON.Object(JSON.Member("status", JSON.String()))), absent: .some(nil)))),
+                absent: .some(nil)
+            )
         )
+
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Metadata {
+            let output = try object.parse(&input)
+            guard let visibility = GitHub.Repository.Visibility(rawValue: output.21) else {
+                throw .typeMismatch(expected: "visibility", got: output.21)
+            }
+            guard let slug = GitHub.Repository.Slug(output.3) else { throw .typeMismatch(expected: "owner/name", got: output.3) }
+            let homepage = output.7.flatMap { $0.isEmpty ? nil : $0 }
+            return GitHub.Repository.Metadata(
+                id: .init(output.0),
+                node: output.1,
+                name: .init(output.2),
+                slug: slug,
+                owner: output.4,
+                html: try GitHub.Reading.uri(output.5),
+                url: try GitHub.Reading.uri(output.6),
+                homepage: try GitHub.Reading.uri(homepage),
+                description: output.8,
+                isPrivate: output.9,
+                isFork: output.10,
+                isArchived: output.11,
+                isDisabled: output.12,
+                isTemplate: output.13,
+                hasIssues: output.14,
+                hasProjects: output.15,
+                hasDownloads: output.16,
+                hasWiki: output.17,
+                hasPages: output.18,
+                isForkable: output.19,
+                language: output.20,
+                visibility: visibility,
+                branch: output.22,
+                topics: output.23,
+                license: output.24,
+                stargazers: output.25,
+                forks: output.26,
+                issues: output.27,
+                watchers: output.28,
+                size: output.29,
+                created: try GitHub.Reading.time(output.30),
+                updated: try GitHub.Reading.time(output.31),
+                pushed: try output.32.map(GitHub.Reading.time),
+                security: output.33.flatMap { $0 }.map { GitHub.Repository.Security(isScanning: $0 == "enabled") }
+            )
+        }
+
+        public func serialize(_ output: borrowing GitHub.Repository.Metadata, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                (
+                    output.id.underlying,
+                    output.node,
+                    output.name.underlying,
+                    output.slug.description,
+                    output.owner,
+                    GitHub.Reading.text(output.html),
+                    GitHub.Reading.text(output.url),
+                    output.homepage.map(GitHub.Reading.text),
+                    output.description,
+                    output.isPrivate,
+                    output.isFork,
+                    output.isArchived,
+                    output.isDisabled,
+                    output.isTemplate,
+                    output.hasIssues,
+                    output.hasProjects,
+                    output.hasDownloads,
+                    output.hasWiki,
+                    output.hasPages,
+                    output.isForkable,
+                    output.language,
+                    output.visibility.rawValue,
+                    output.branch,
+                    output.topics,
+                    output.license,
+                    output.stargazers,
+                    output.forks,
+                    output.issues,
+                    output.watchers,
+                    output.size,
+                    GitHub.Reading.text(output.created),
+                    GitHub.Reading.text(output.updated),
+                    output.pushed.map(GitHub.Reading.text),
+                    output.security.map { .some($0.isScanning ? "enabled" : "disabled") }
+                ),
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.Repository.Metadata: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }
 
 extension GitHub.Repository.Metadata: GitHub.Listed {}

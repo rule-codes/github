@@ -146,6 +146,7 @@ let package = Package(
             dependencies: [
                 .target(name: "GitHub App"),
                 .product(name: "File System", package: "file-system"),
+                .product(name: "JSON", package: "json"),
             ]
         ),
         .target(

@@ -1,22 +1,30 @@
 public import JSON
 
-extension GitHub.Commit: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([
-            ("sha", .string(value.sha)),
-            ("parents", .array(value.parents.map { JSON.object([("sha", .string($0))]) })),
-        ])
-    }
+extension GitHub.Commit {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("sha", JSON.String()),
+            JSON.Member("parents", JSON.Array(JSON.Object(JSON.Member("sha", JSON.String()))))
+        )
 
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        var parents: [String] = []
-        for parent in try GitHub.Reading.array(json["parents"]) {
-            parents.append(try GitHub.Reading.text(parent["sha"]))
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Commit {
+            let output = try object.parse(&input)
+            return GitHub.Commit(sha: output.0, parents: output.1)
         }
-        return Self(sha: try GitHub.Reading.text(json["sha"]), parents: parents)
+
+        public func serialize(_ output: borrowing GitHub.Commit, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                (output.sha, output.parents),
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.Commit: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }

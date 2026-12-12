@@ -1,0 +1,12 @@
+#if (os(macOS) || os(Linux)) && !DEBUG
+    import JSON
+
+    extension Allocations {
+        static func written<Coder: JSON.Coding>(_ value: Coder.Output, by coder: Coder) -> [UInt8] {
+            var bytes: [UInt8] = []
+            bytes.reserveCapacity(1024)
+            try? coder.serialize(value, into: &bytes)
+            return bytes
+        }
+    }
+#endif

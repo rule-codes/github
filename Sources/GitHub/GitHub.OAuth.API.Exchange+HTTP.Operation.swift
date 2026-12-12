@@ -14,7 +14,7 @@ extension GitHub.OAuth.API.Exchange: HTTP.Operation {
         HTTP.Body.json(GitHub.OAuth.Exchange.self)
     }
 
-    public static var reply: HTTP.Reply.Answer<HTTP.Reply.JSON<GitHub.Coder<GitHub.OAuth.Token>>, GitHub.OAuth.Exchange.Refusal> {
+    public static var reply: HTTP.Reply.Answer<HTTP.Reply.JSON<GitHub.OAuth.Token.Coder>, GitHub.OAuth.Exchange.Refusal> {
         .init(HTTP.Reply.JSON(GitHub.OAuth.Token.coder), or: GitHub.OAuth.Exchange.Refusal())
     }
 }

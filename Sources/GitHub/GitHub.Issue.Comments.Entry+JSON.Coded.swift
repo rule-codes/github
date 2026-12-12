@@ -2,36 +2,54 @@ import IETF_RFC_3339
 public import JSON
 import Tagged
 
-extension GitHub.Issue.Comments.Entry: JSON.Serializable {
-    public static func serialize(_ value: Self) -> JSON {
-        .object([
-            ("id", .number(value.id.underlying)),
-            ("body", .string(value.body)),
-            ("user", .object([("login", .string(value.author.underlying))])),
-            ("author_association", .string(value.association)),
-            ("performed_via_github_app", value.app.map { JSON.object([("slug", .string($0))]) } ?? .null),
-            ("created_at", .string("\(value.created)")),
-            ("html_url", .string(value.address)),
-        ])
-    }
-
-    public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        guard let id = Int64(json["id"]) else { throw .typeMismatch(expected: "id", got: GitHub.Reading.kind(json["id"])) }
-        let app = json["performed_via_github_app"]["slug"]
-        return Self(
-            id: .init(id),
-            body: try GitHub.Reading.text(json["body"]),
-            author: .init(try GitHub.Reading.text(json["user"]["login"])),
-            association: String(json["author_association"]),
-            app: app.isString ? String(app) : nil,
-            created: try GitHub.Reading.time(json["created_at"]),
-            address: String(json["html_url"])
+extension GitHub.Issue.Comments.Entry {
+    public struct Coder: JSON.Coding, Sendable {
+        let object = JSON.Object(
+            JSON.Member("id", JSON.Number<Int64>()),
+            JSON.Member("body", JSON.String()),
+            JSON.Member("user", JSON.Object(JSON.Member("login", JSON.String()))),
+            JSON.Member("author_association", GitHub.Reading.Text(), absent: .some(nil)),
+            JSON.Member("performed_via_github_app", JSON.Optional(JSON.Object(JSON.Member("slug", GitHub.Reading.Text(), absent: .some(nil)))), absent: .some(nil)),
+            JSON.Member("created_at", JSON.String()),
+            JSON.Member("html_url", GitHub.Reading.Text(), absent: .some(nil))
         )
+
+        public init() {}
+
+        public var shape: JSON.Shape { object.shape }
+
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Issue.Comments.Entry {
+            let output = try object.parse(&input)
+            return GitHub.Issue.Comments.Entry(
+                id: .init(output.0),
+                body: output.1,
+                author: .init(output.2),
+                association: output.3 ?? "",
+                app: output.4.flatMap { $0 },
+                created: try GitHub.Reading.time(output.5),
+                address: output.6 ?? ""
+            )
+        }
+
+        public func serialize(_ output: borrowing GitHub.Issue.Comments.Entry, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize(
+                (
+                    output.id.underlying,
+                    output.body,
+                    output.author.underlying,
+                    output.association,
+                    output.app.map { .some($0) },
+                    GitHub.Reading.text(output.created),
+                    output.address
+                ),
+                into: &buffer
+            )
+        }
     }
 }
 
 extension GitHub.Issue.Comments.Entry: JSON.Coded {
-    public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
+    public static var coder: Coder { Coder() }
 }
 
 extension GitHub.Issue.Comments.Entry: GitHub.Listed {}
