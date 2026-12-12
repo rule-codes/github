@@ -97,6 +97,21 @@
             }
         }
 
+        var run: Either<Async.Lifecycle.Error, GitHub.Workflow.Run.Error> {
+            if cancelled { return .left(.cancelled) }
+            switch self {
+            case .unreachable, .unprintable: return .right(.transport)
+            case .unreadable: return .right(.malformedResponse)
+            default: break
+            }
+            switch code {
+            case 401: return .right(.authentication)
+            case 403: return .right(.forbidden)
+            case 404, 410: return .right(.notFound)
+            default: return .right(.rejected)
+            }
+        }
+
         var project: Either<Async.Lifecycle.Error, GitHub.Project.Error> {
             if cancelled { return .left(.cancelled) }
             switch self {
