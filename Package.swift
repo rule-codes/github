@@ -14,11 +14,13 @@ let package = Package(
     products: [
         .library(name: "GitHub", targets: ["GitHub"]),
         .library(name: "GitHub App", targets: ["GitHub App"]),
+        .library(name: "GitHub CLI", targets: ["GitHub CLI"]),
         .library(name: "GitHub HTTP Client", targets: ["GitHub HTTP Client"]),
         .library(name: "GitHub Webhook", targets: ["GitHub Webhook"]),
     ],
     traits: [
         .trait(name: "App", description: "A GitHub App's installation tokens, signed with a key from a file or the keychain"),
+        .trait(name: "CLI", description: "A transport that sends GitHub's requests through the GitHub command line, gh api"),
         .trait(name: "HTTPClient", description: "GitHub clients that send their requests over swift-http-client"),
     ],
     dependencies: [
@@ -52,6 +54,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/signature", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/thread", branch: "main"),
     ],
     targets: [
         .target(
@@ -143,6 +146,31 @@ let package = Package(
             dependencies: [
                 .target(name: "GitHub App"),
                 .product(name: "File System", package: "file-system"),
+            ]
+        ),
+        .target(
+            name: "GitHub CLI",
+            dependencies: [
+                .target(name: "GitHub"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "File System", package: "file-system"),
+                .product(name: "HTTP", package: "http-router"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Interface", package: "http-router"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Process", package: "process"),
+                .product(name: "Either", package: "either"),
+                .product(name: "Thread", package: "thread"),
+            ]
+        ),
+        .testTarget(
+            name: "GitHub CLI Tests",
+            dependencies: [
+                .target(name: "GitHub CLI"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "HTTP", package: "http-router"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
         .target(

@@ -39,6 +39,7 @@ extension GitHub.Repository {
         public let created: IETF.RFC.`3339`.DateTime
         public let updated: IETF.RFC.`3339`.DateTime
         public let pushed: IETF.RFC.`3339`.DateTime?
+        public let security: Security?
 
         public init(
             id: ID,
@@ -75,7 +76,8 @@ extension GitHub.Repository {
             size: UInt64,
             created: IETF.RFC.`3339`.DateTime,
             updated: IETF.RFC.`3339`.DateTime,
-            pushed: IETF.RFC.`3339`.DateTime?
+            pushed: IETF.RFC.`3339`.DateTime?,
+            security: Security? = nil
         ) {
             self.id = id
             self.node = node
@@ -110,6 +112,7 @@ extension GitHub.Repository {
             self.created = created
             self.updated = updated
             self.pushed = pushed
+            self.security = security
         }
     }
 }

@@ -39,6 +39,7 @@ extension GitHub.Repository.Metadata: JSON.Serializable {
             ("created_at", .string("\(value.created)")),
             ("updated_at", .string("\(value.updated)")),
             ("pushed_at", value.pushed.map { JSON.string("\($0)") } ?? .null),
+            ("security_and_analysis", value.security.map { GitHub.Repository.Security.serialize($0) } ?? .null),
         ])
     }
 
@@ -87,7 +88,9 @@ extension GitHub.Repository.Metadata: JSON.Serializable {
             size: try GitHub.Reading.count(json["size"]),
             created: try GitHub.Reading.time(json["created_at"]),
             updated: try GitHub.Reading.time(json["updated_at"]),
-            pushed: json["pushed_at"].isNull ? nil : try GitHub.Reading.time(json["pushed_at"])
+            pushed: json["pushed_at"].isNull ? nil : try GitHub.Reading.time(json["pushed_at"]),
+            security: json["security_and_analysis"]["secret_scanning"].isObject
+                ? try GitHub.Repository.Security.deserialize(json["security_and_analysis"]) : nil
         )
     }
 }
