@@ -7,6 +7,7 @@ extension GitHub {
     @frozen public struct API: API.Interface, Sendable {
         public protocol Interface {
             var organizations: GitHub.Organizations { get }
+            var owners: GitHub.Owners { get }
             var repositories: GitHub.Repositories { get }
             var branches: GitHub.Branches { get }
             var issues: GitHub.Issues { get }

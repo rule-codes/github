@@ -101,6 +101,27 @@ extension GitHub.API.Test.Unit {
     }
 
     @Test
+    func `a workflow's runs are a page of a list`() throws {
+        let size = try #require(GitHub.Page.Size(rawValue: 20))
+        let runs = try printed(.workflows(.runs(.init(repository: Self.slug, workflow: .file("census.yml"), size: size))))
+
+        #expect(runs.method == .get)
+        #expect(runs.target.reference == "/repos/rule-codes/github/actions/workflows/census.yml/runs?per_page=20&page=1")
+    }
+
+    @Test
+    func `an owner's repositories are asked of the GraphQL API and read back from its body`() throws {
+        let all = try printed(.owners(.repositories(.init(owner: "rule-codes"))))
+        let open = try printed(.owners(.repositories(.init(owner: "coenttb", public: true, after: "Y3Vyc29y"))))
+
+        #expect(all.method == .post)
+        #expect(all.target.reference == "/graphql")
+        #expect(text(all.content).contains(#""variables":{"owner":"rule-codes","after":null,"first":100,"privacy":null}"#))
+        #expect(text(open.content).contains(#""variables":{"owner":"coenttb","after":"Y3Vyc29y","first":100,"privacy":"PUBLIC"}"#))
+        #expect(try printed(.projects(.add(.init(projectNodeID: "PVT_1", contentNodeID: "I_1")))).target.reference == "/graphql")
+    }
+
+    @Test
     func `the authenticated user, a project item and the OAuth exchange have their own paths`() throws {
         let exchange = try printed(.oauth(.exchange(.init(client: "c", secret: "s", code: "x"))))
 
@@ -178,6 +199,51 @@ extension GitHub.API.Test.Integration {
 
         await #expect(throws: GitHub.Failure.refused(.init(message: "Not Found", documentation: "https://docs.github.com"), .notFound)) {
             try await github.repositories.metadata(Self.slug)
+        }
+    }
+
+    @Test
+    func `a workflow's runs are read from their member`() async throws {
+        let github = GitHub.API(sending: { _ in
+            Self.response(.ok, #"{"total_count":2,"workflow_runs":[{"id":1,"status":"queued"},{"id":2,"status":"completed","conclusion":"success"}]}"#)
+        })
+        let runs = try await github.workflows.runs(.init(repository: Self.slug, workflow: .file("census.yml")))
+
+        #expect(runs.items.map(\.id.underlying) == [1, 2])
+        #expect(runs.items.map(\.status) == [.queued, .completed])
+    }
+
+    @Test
+    func `an owner's page holds its kind, its count, its repositories and the next cursor`() async throws {
+        let github = GitHub.API(sending: { _ in
+            Self.response(
+                .ok,
+                #"{"data":{"repositoryOwner":{"__typename":"Organization","repositories":{"totalCount":3,"pageInfo":{"hasNextPage":true,"endCursor":"c2"},"#
+                    + #""nodes":[{"name":"a","visibility":"PUBLIC","isArchived":false,"isEmpty":false,"description":"A"},{"name":"b","visibility":"PRIVATE","isArchived":true,"isEmpty":true,"description":null}]}}}}"#
+            )
+        })
+        let request = GitHub.Owner.Repositories(owner: "rule-codes")
+        let page = try await github.owners.repositories(request)
+
+        #expect(page.kind == .organization)
+        #expect(page.total == 3)
+        #expect(
+            page.entries == [
+                .init(name: "a", visibility: .public, archived: false, description: "A"),
+                .init(name: "b", visibility: .private, archived: true, empty: true, description: nil),
+            ]
+        )
+        #expect(request.next(after: page) == GitHub.Owner.Repositories(owner: "rule-codes", after: "c2"))
+    }
+
+    @Test
+    func `an owner GitHub does not know is a page without a kind, and a query error is a failure`() async throws {
+        let unknown = GitHub.API(sending: { _ in Self.response(.ok, #"{"data":{"repositoryOwner":null}}"#) })
+        let failing = GitHub.API(sending: { _ in Self.response(.ok, #"{"errors":[{"type":"FORBIDDEN","message":"No."}]}"#) })
+
+        #expect(try await unknown.owners.repositories(.init(owner: "nobody")).kind == nil)
+        await #expect(throws: GitHub.Failure.query([.init(message: "No.", type: "FORBIDDEN")])) {
+            try await failing.owners.repositories(.init(owner: "nobody"))
         }
     }
 

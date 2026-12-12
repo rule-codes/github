@@ -22,3 +22,7 @@ extension GitHub.Workflow.Run.Summary: JSON.Serializable {
 extension GitHub.Workflow.Run.Summary: JSON.Coded {
     public static var coder: GitHub.Coder<Self> { GitHub.Coder() }
 }
+
+extension GitHub.Workflow.Run.Summary: GitHub.Listed {
+    public static var member: String? { "workflow_runs" }
+}

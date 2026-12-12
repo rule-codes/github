@@ -16,6 +16,10 @@ extension GitHub {
                 _ page: GitHub.Workflow.Run.Jobs
             ) async throws(GitHub.Failure) -> GitHub.List<GitHub.Workflow.Run.Jobs, GitHub.Workflow.Run.Job>
 
+            func runs(
+                _ page: GitHub.Workflow.Runs
+            ) async throws(GitHub.Failure) -> GitHub.List<GitHub.Workflow.Runs, GitHub.Workflow.Run.Summary>
+
             func summary(_ repository: GitHub.Repository.Slug, run: UInt64) async throws(GitHub.Failure) -> GitHub.Workflow.Run.Summary
 
             func log(_ repository: GitHub.Repository.Slug, job: UInt64) async throws(GitHub.Failure) -> GitHub.Workflow.Run.Job.Log.Answer

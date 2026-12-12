@@ -21,3 +21,7 @@ extension GitHub.Page.Size {
 extension GitHub.Page.Size: CustomStringConvertible {
     public var description: String { "\(self.rawValue)" }
 }
+
+extension GitHub.Page.Size {
+    var count: Int { Int(self.rawValue) }
+}
