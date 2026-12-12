@@ -1,6 +1,5 @@
-public import Interface
-public import Interface_Walk
 public import Operation
+public import Operation_Walk
 
 extension GitHub {
     public enum Traversal: Sendable {}
@@ -86,26 +85,25 @@ extension GitHub.Traversal {
 }
 
 extension GitHub.Traversal {
-    public static func walk<Owner: Interface.Structured, O: Interface.Operation.Asynchronous>(
-        _ owner: Owner,
+    public static func walk<O: Operation.Operable>(
+        _ owner: O.Owner,
         _ operation: O.Type,
         from first: O.Output.Input,
-        limit: Interface.Walk.Limit,
+        limit: Operation.Walk.Limit,
         duplicate: Duplicate = .preserve,
         order: Order<O.Output.Element> = .server
     ) async throws(Either<Async.Lifecycle.Error, Either<O.Failure, GitHub.Traversal.Error>>) -> [O.Output.Element]
     where
-        O.Owner == Owner,
-        O.Output: Interface.Page,
-        O.Input: Operation::Operation.Unary,
+        O.Output: Operation.Page,
+        O.Input: Operation.Unary,
         O.Input.Field == O.Output.Input,
         O.Output.Input: Hashable,
         O.Output.Element: Identifiable
     {
         guard !Task<Never, Never>.isCancelled else { throw .left(.cancelled) }
         let read: [O.Output.Element]
-        do throws(Either<O.Failure, Interface.Walk.Error>) {
-            read = try await owner.walk(operation, from: first, limit: limit)
+        do throws(Either<O.Failure, Operation.Walk.Error>) {
+            read = try await O.walk(on: owner, from: first, limit: limit)
         } catch {
             guard !Task<Never, Never>.isCancelled else { throw .left(.cancelled) }
             switch error {

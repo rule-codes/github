@@ -6,7 +6,8 @@ import HTTP_Router_Interface
 import IETF_RFC_3986
 import IETF_RFC_9110
 import Interface
-import Interface_Walk
+import Operation
+import Operation_Walk
 import Testing
 
 extension GitHub.API {
@@ -183,9 +184,9 @@ extension GitHub.API.Test.Integration {
     @Test
     func `the walk reads the next page from the Link header`() async throws {
         let github = GitHub.API(sending: Self.pages)
-        let limit = try #require(Interface.Walk.Limit(pages: 10, items: 100))
+        let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
         let first = GitHub.Organization.Repositories(organization: "rule-codes", type: .all, page: .first, size: try #require(.init(rawValue: 2)))
-        let repositories = try await github.organizations.walk(GitHub.Organizations.Repositories.self, from: first, limit: limit)
+        let repositories = try await GitHub.Organizations.Repositories.walk(on: github.organizations, from: first, limit: limit)
 
         #expect(repositories.map(\.name.underlying) == ["a", "b", "b", "c"])
     }
@@ -193,7 +194,7 @@ extension GitHub.API.Test.Integration {
     @Test
     func `the traversal keeps the first of each duplicate`() async throws {
         let github = GitHub.API(sending: Self.pages)
-        let limit = try #require(Interface.Walk.Limit(pages: 10, items: 100))
+        let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
         let first = GitHub.Organization.Repositories(organization: "rule-codes", type: .all, page: .first, size: try #require(.init(rawValue: 2)))
         let repositories = try await GitHub.Traversal.walk(
             github.organizations,

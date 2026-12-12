@@ -9,7 +9,7 @@
     extension GitHub.App.Timestamp {
 
         public static func seconds(from value: Swift.String) -> Swift.Int64? {
-            let scalars = Array(value.utf8)
+            let scalars = value.utf8.span
             guard scalars.count == 20, scalars[19] == UInt8(ascii: "Z") else { return nil }
             guard
                 scalars[4] == UInt8(ascii: "-"), scalars[7] == UInt8(ascii: "-"),
@@ -17,29 +17,32 @@
                 scalars[13] == UInt8(ascii: ":"), scalars[16] == UInt8(ascii: ":")
             else { return nil }
 
-            func number(_ range: Swift.Range<Swift.Int>) -> Swift.Int64? {
-                var result: Swift.Int64 = 0
-                for index in range {
-                    let digit = scalars[index]
-                    guard digit >= UInt8(ascii: "0"), digit <= UInt8(ascii: "9") else { return nil }
-                    result = result * 10 + Swift.Int64(digit - UInt8(ascii: "0"))
-                }
-                return result
-            }
-
             guard
-                let year = number(0..<4),
-                let month = number(5..<7),
-                let day = number(8..<10),
-                let hour = number(11..<13),
-                let minute = number(14..<16),
-                let second = number(17..<19),
+                let year = number(scalars, 0..<4),
+                let month = number(scalars, 5..<7),
+                let day = number(scalars, 8..<10),
+                let hour = number(scalars, 11..<13),
+                let minute = number(scalars, 14..<16),
+                let second = number(scalars, 17..<19),
                 (1...12).contains(month), (1...31).contains(day),
                 hour < 24, minute < 60, second < 61
             else { return nil }
 
             return days(year: year, month: month, day: day) * 86_400
                 + hour * 3_600 + minute * 60 + second
+        }
+
+        static func number(
+            _ scalars: Swift.Span<Swift.UInt8>,
+            _ range: Swift.Range<Swift.Int>
+        ) -> Swift.Int64? {
+            var result: Swift.Int64 = 0
+            for index in range {
+                let digit = scalars[index]
+                guard digit >= UInt8(ascii: "0"), digit <= UInt8(ascii: "9") else { return nil }
+                result = result * 10 + Swift.Int64(digit - UInt8(ascii: "0"))
+            }
+            return result
         }
 
         static func days(year: Swift.Int64, month: Swift.Int64, day: Swift.Int64) -> Swift.Int64 {

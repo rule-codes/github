@@ -1,7 +1,7 @@
-public import Interface
-public import Interface_Walk
+public import Operation
+public import Operation_Walk
 
-extension GitHub.List: Interface.Page {
+extension GitHub.List: Operation.Page {
     public var elements: [Item] { items }
 
     public func next(after request: Request) -> Request? {

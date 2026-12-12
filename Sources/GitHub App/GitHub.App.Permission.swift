@@ -21,12 +21,14 @@
 
     extension GitHub.App.Permission {
         public init(argument: Swift.String) throws(GitHub.App.Error) {
-            let halves = argument.split(separator: "=", omittingEmptySubsequences: false)
-            guard halves.count == 2 else {
+            guard
+                let equals = argument.firstIndex(of: "="),
+                !argument[argument.index(after: equals)...].contains("=")
+            else {
                 throw .permission("--permission expects name=level; got \(argument)")
             }
-            let name = Swift.String(halves[0])
-            let level = Swift.String(halves[1])
+            let name = Swift.String(argument[..<equals])
+            let level = Swift.String(argument[argument.index(after: equals)...])
             guard Self.isWellFormed(name), Self.isWellFormed(level) else {
                 throw .permission(
                     "--permission name and level must be lowercase words; got \(argument)"
