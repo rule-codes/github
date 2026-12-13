@@ -31,5 +31,5 @@ extension GitHub.Webhook.Event {
     public static var run: Self { "workflow_run" }
     public static var ping: Self { "ping" }
 
-    public static var field: IETF.RFC.`9110`.Field.Name { .init(unchecked: GitHub.Webhook.eventHeader) }
+    public static var field: IETF.RFC.`9110`.Field.Name { .init(unchecked: "X-GitHub-Event") }
 }

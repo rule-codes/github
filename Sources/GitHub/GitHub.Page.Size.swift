@@ -25,3 +25,10 @@ extension GitHub.Page.Size: CustomStringConvertible {
 extension GitHub.Page.Size {
     var count: Int { Int(self.rawValue) }
 }
+
+extension GitHub.Page.Size: LosslessStringConvertible {
+    public init?(_ description: String) {
+        guard let value = UInt(description) else { return nil }
+        self.init(rawValue: value)
+    }
+}

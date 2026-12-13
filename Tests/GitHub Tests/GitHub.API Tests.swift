@@ -118,7 +118,7 @@ extension GitHub.API.Test.Unit {
         #expect(all.target.reference == "/graphql")
         #expect(text(all.content).contains(#""variables":{"owner":"rule-codes","after":null,"first":100,"privacy":null}"#))
         #expect(text(open.content).contains(#""variables":{"owner":"coenttb","after":"Y3Vyc29y","first":100,"privacy":"PUBLIC"}"#))
-        #expect(try printed(.projects(.add(.init(projectNodeID: "PVT_1", contentNodeID: "I_1")))).target.reference == "/graphql")
+        #expect(try printed(.projects(.add(.init(project: "PVT_1", content: "I_1")))).target.reference == "/graphql")
     }
 
     @Test
@@ -128,7 +128,7 @@ extension GitHub.API.Test.Unit {
         #expect(try printed(.user(.profile(.init(.init())))).target.reference == "/user")
         #expect(try printed(.user(.emails(.init(.init())))).target.reference == "/user/emails")
         #expect(try printed(.user(.repositories(.init(type: .owner, page: .first)))).target.reference == "/user/repos?type=owner&page=1")
-        #expect(try printed(.projects(.add(.init(projectNodeID: "PVT_1", contentNodeID: "I_1")))).target.reference == "/graphql")
+        #expect(try printed(.projects(.add(.init(project: "PVT_1", content: "I_1")))).target.reference == "/graphql")
         #expect(exchange.target.reference == "/login/oauth/access_token")
         #expect(exchange.headers[.init(unchecked: "Accept")].first?.text == "application/json")
         #expect(text(exchange.content) == #"{"client_id":"c","client_secret":"s","code":"x"}"#)
@@ -279,7 +279,7 @@ extension GitHub.API.Test.Integration {
             Self.response(.ok, #"{"error":"bad_verification_code","error_description":"The code passed is incorrect or expired."}"#)
         })
 
-        await #expect(throws: GitHub.Failure.denied(.init(error: "bad_verification_code", detail: "The code passed is incorrect or expired.", uri: nil))) {
+        await #expect(throws: GitHub.Failure.forbidden(.init(error: "bad_verification_code", detail: "The code passed is incorrect or expired.", uri: nil))) {
             try await github.oauth.exchange(.init(client: "c", secret: "s", code: "x"))
         }
     }
@@ -291,7 +291,7 @@ extension GitHub.API.Test.Integration {
         })
 
         await #expect(throws: GitHub.Failure.query([.init(message: "no access", type: "FORBIDDEN")])) {
-            try await github.projects.add(.init(projectNodeID: "PVT_1", contentNodeID: "I_1"))
+            try await github.projects.add(.init(project: "PVT_1", content: "I_1"))
         }
     }
 

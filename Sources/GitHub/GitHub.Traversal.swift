@@ -29,7 +29,7 @@ extension GitHub.Traversal {
                 elements.append(element)
             }
 
-        case .reject:
+        case .rejected:
             guard positions[element.id] == nil else { return element.id }
             positions[element.id] = elements.endIndex
             elements.append(element)

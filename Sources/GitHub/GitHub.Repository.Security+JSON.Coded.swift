@@ -7,20 +7,22 @@ extension GitHub.Repository.Security {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Repository.Security.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Security {
-            let output = try object.parse(&input)
-            return GitHub.Repository.Security(isScanning: output == "enabled")
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Security {
+        let output = try object.parse(&input)
+        return GitHub.Repository.Security(isScanning: output == "enabled")
+    }
 
-        public func serialize(_ output: borrowing GitHub.Repository.Security, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                output.isScanning ? "enabled" : "disabled",
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Repository.Security, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            output.isScanning ? "enabled" : "disabled",
+            into: &buffer
+        )
     }
 }
 

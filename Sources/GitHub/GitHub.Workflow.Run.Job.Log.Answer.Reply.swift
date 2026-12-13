@@ -27,12 +27,12 @@ extension GitHub.Workflow.Run.Job.Log.Answer.Reply: Coding {
         guard input.status.code == 301 || input.status.code == 302 || input.status.code == 307 else {
             return .text(String(decoding: (input.content ?? []).map(\.bitPattern), as: UTF8.self))
         }
-        guard
-            let location = input.headers[Self.location].first?.text,
-            location.hasPrefix("https://"),
-            let uri = try? IETF.RFC.`3986`.URI(location)
-        else { throw .malformed }
-        return .moved(uri)
+        guard let location = input.headers[Self.location].first?.text, location.hasPrefix("https://") else { throw .malformed }
+        do throws(IETF.RFC.`3986`.Error) {
+            return .moved(try IETF.RFC.`3986`.URI(location))
+        } catch {
+            throw .malformed
+        }
     }
 
     public func serialize(_ output: GitHub.Workflow.Run.Job.Log.Answer, into buffer: inout HTTP.Router.Response) throws(HTTP.Router.Error) {

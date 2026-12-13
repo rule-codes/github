@@ -21,9 +21,6 @@ extension GitHub {
 extension GitHub.Webhook: HTTP.Interface {}
 
 extension GitHub.Webhook {
-    public static let signatureHeader = "X-Hub-Signature-256"
-    public static let eventHeader = "X-GitHub-Event"
-
     static func verify(signature header: String, expected: [UInt8]) -> Bool {
         guard expected.count == 32 else { return false }
         var diff: UInt8 = 0

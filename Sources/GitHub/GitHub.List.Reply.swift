@@ -28,11 +28,12 @@ extension GitHub.List.Reply: Coding {
         let items: [Item]
         do throws(JSON.Error) {
             let elements = JSON.Array(Item.coder)
-            if let member = Item.member {
-                items = try JSON.Object(JSON.Member(member, elements)).parse(content.span)
-            } else {
-                items = try elements.parse(content.span)
-            }
+            items =
+                if let member = Item.member {
+                    try JSON.Object(JSON.Member(member, elements)).parse(content.span)
+                } else {
+                    try elements.parse(content.span)
+                }
         } catch {
             throw .malformed
         }

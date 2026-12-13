@@ -55,8 +55,8 @@
             Self.record("GitHub.OAuth.Exchange.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(exchange, by: GitHub.OAuth.Exchange.coder)) }
             let token = GitHub.OAuth.Token(value: "a", type: "a", scope: "a")
             Self.record("GitHub.OAuth.Token.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(token, by: GitHub.OAuth.Token.coder)) }
-            let addItem = GitHub.Project.AddItem(projectNodeID: "a", contentNodeID: "a")
-            Self.record("GitHub.Project.AddItem.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(addItem, by: GitHub.Project.AddItem.coder)) }
+            let addition = GitHub.Project.Addition(project: "a", content: "a")
+            Self.record("GitHub.Project.Addition.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(addition, by: GitHub.Project.Addition.coder)) }
             let item = GitHub.Project.Item(id: "a")
             Self.record("GitHub.Project.Item.Coder.serialize(_:into:)", expected: 1) { Benchmark.consume(Self.written(item, by: GitHub.Project.Item.coder)) }
             let referrer = GitHub.Traffic.Referrer(referrer: "a", count: 1, uniques: 1)

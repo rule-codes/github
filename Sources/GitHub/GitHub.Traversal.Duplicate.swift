@@ -4,6 +4,6 @@ extension GitHub.Traversal {
         case preserve
         case first
         case last
-        case reject
+        case rejected
     }
 }

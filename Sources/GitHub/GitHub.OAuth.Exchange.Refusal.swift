@@ -31,16 +31,30 @@ extension GitHub.OAuth.Exchange.Refusal: Coding {
         } catch {
             guard error == .mismatch else { throw error }
         }
-        guard let json = try? GitHub.Reading.json(input), json["error"].isString else { throw .mismatch }
-        let uri = json["error_uri"].isString ? try? IETF.RFC.`3986`.URI(String(json["error_uri"])) : nil
+        let json: JSON
+        do throws(HTTP.Router.Error) {
+            json = try GitHub.Reading.json(input)
+        } catch {
+            throw .mismatch
+        }
+        guard json["error"].isString else { throw .mismatch }
+        var uri: IETF.RFC.`3986`.URI?
+        if json["error_uri"].isString {
+            let text: String = String(json["error_uri"])
+            do throws(JSON.Error) {
+                uri = try GitHub.Reading.uri(text)
+            } catch {
+                uri = nil
+            }
+        }
         input.content = nil
-        return .denied(
+        return .forbidden(
             .init(error: String(json["error"]), detail: json["error_description"].isString ? String(json["error_description"]) : nil, uri: uri)
         )
     }
 
     public func serialize(_ output: GitHub.Failure, into buffer: inout HTTP.Router.Response) throws(HTTP.Router.Error) {
-        guard case .denied(let denial) = output else {
+        guard case .forbidden(let denial) = output else {
             try GitHub.Failure.Refusal().serialize(output, into: &buffer)
             return
         }

@@ -11,26 +11,28 @@ extension GitHub.Traffic.Path {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Traffic.Path.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Traffic.Path {
-            let output = try object.parse(&input)
-            let path: IETF.RFC.`3986`.URI.Path
-            do throws(IETF.RFC.`3986`.URI.Path.Error) {
-                path = try IETF.RFC.`3986`.URI.Path(output.0)
-            } catch {
-                throw .typeMismatch(expected: "path", got: output.0)
-            }
-            return GitHub.Traffic.Path(path: path, title: output.1, count: output.2, uniques: output.3)
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Traffic.Path {
+        let output = try object.parse(&input)
+        let path: IETF.RFC.`3986`.URI.Path
+        do throws(IETF.RFC.`3986`.URI.Path.Error) {
+            path = try IETF.RFC.`3986`.URI.Path(output.0)
+        } catch {
+            throw .typeMismatch(expected: "path", got: output.0)
         }
+        return GitHub.Traffic.Path(path: path, title: output.1, count: output.2, uniques: output.3)
+    }
 
-        public func serialize(_ output: borrowing GitHub.Traffic.Path, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (GitHub.Reading.text(output.path), output.title, output.count, output.uniques),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Traffic.Path, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (GitHub.Reading.text(output.path), output.title, output.count, output.uniques),
+            into: &buffer
+        )
     }
 }
 

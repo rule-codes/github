@@ -9,20 +9,22 @@ extension GitHub.Issue.Draft {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Issue.Draft.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Issue.Draft {
-            let output = try object.parse(&input)
-            return GitHub.Issue.Draft(title: output.0, body: output.1, labels: output.2 ?? [])
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Issue.Draft {
+        let output = try object.parse(&input)
+        return GitHub.Issue.Draft(title: output.0, body: output.1, labels: output.2 ?? [])
+    }
 
-        public func serialize(_ output: borrowing GitHub.Issue.Draft, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (output.title, output.body, output.labels.isEmpty ? nil : output.labels),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Issue.Draft, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (output.title, output.body, output.labels.isEmpty ? nil : output.labels),
+            into: &buffer
+        )
     }
 }
 

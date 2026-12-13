@@ -9,20 +9,22 @@ extension GitHub.Message {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Message.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Message {
-            let output = try object.parse(&input)
-            return GitHub.Message(message: output.0, documentation: output.1, type: output.2)
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Message {
+        let output = try object.parse(&input)
+        return GitHub.Message(message: output.0, documentation: output.1, type: output.2)
+    }
 
-        public func serialize(_ output: borrowing GitHub.Message, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (output.message, output.documentation, output.type),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Message, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (output.message, output.documentation, output.type),
+            into: &buffer
+        )
     }
 }
 

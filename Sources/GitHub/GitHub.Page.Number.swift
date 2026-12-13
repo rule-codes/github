@@ -21,3 +21,10 @@ extension GitHub.Page.Number {
 extension GitHub.Page.Number: CustomStringConvertible {
     public var description: String { "\(self.rawValue)" }
 }
+
+extension GitHub.Page.Number: LosslessStringConvertible {
+    public init?(_ description: String) {
+        guard let value = UInt(description) else { return nil }
+        self.init(rawValue: value)
+    }
+}

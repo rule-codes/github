@@ -30,14 +30,15 @@ extension GitHub.Project.Refusal: Coding {
         } catch {
             guard error == .mismatch else { throw error }
         }
-        guard let json = try? GitHub.Reading.json(input), let errors = json["errors"].array, !errors.isEmpty else {
+        let json: JSON
+        do throws(HTTP.Router.Error) {
+            json = try GitHub.Reading.json(input)
+        } catch {
             throw .mismatch
         }
-        var messages: [GitHub.Message] = []
-        for error in errors {
-            messages.append(
-                GitHub.Message(message: String(error["message"]), type: error["type"].isString ? String(error["type"]) : nil)
-            )
+        guard let errors = json["errors"].array, !errors.isEmpty else { throw .mismatch }
+        let messages = errors.map { error in
+            GitHub.Message(message: String(error["message"]), type: error["type"].isString ? String(error["type"]) : nil)
         }
         input.content = nil
         return .query(messages)

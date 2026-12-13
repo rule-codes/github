@@ -16,7 +16,6 @@ let package = Package(
         .library(name: "GitHub App", targets: ["GitHub App"]),
         .library(name: "GitHub CLI", targets: ["GitHub CLI"]),
         .library(name: "GitHub HTTP Client", targets: ["GitHub HTTP Client"]),
-        .library(name: "GitHub Webhook", targets: ["GitHub Webhook"]),
     ],
     traits: [
         .trait(name: "App", description: "A GitHub App's installation tokens, signed with a key from a file or the keychain"),
@@ -26,6 +25,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/async", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/coder", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/email", branch: "main"),
@@ -36,7 +36,7 @@ let package = Package(
             branch: "main",
             traits: [.trait(name: "Interface", condition: .when(traits: ["HTTPClient"]))]
         ),
-        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON"]),
+        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON", "Either"]),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2104", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
@@ -62,6 +62,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Async Lifecycle", package: "async"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "Operation Walk", package: "operation"),
@@ -81,19 +82,6 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Order", package: "order"),
                 .product(name: "Tagged", package: "tagged"),
-            ]
-        ),
-        .target(
-            name: "GitHub Webhook",
-            dependencies: [
-                .target(name: "GitHub")
-            ]
-        ),
-        .testTarget(
-            name: "GitHub Webhook Tests",
-            dependencies: [
-                .target(name: "GitHub"),
-                .target(name: "GitHub Webhook"),
             ]
         ),
         .testTarget(

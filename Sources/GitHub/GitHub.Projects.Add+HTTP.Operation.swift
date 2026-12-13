@@ -10,7 +10,7 @@ extension GitHub.Projects.Add: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .post
         "graphql"
-        HTTP.Body.json(GitHub.Project.AddItem.self)
+        HTTP.Body.json(GitHub.Project.Addition.self)
     }
 
     public static var reply: HTTP.Reply.Answer<HTTP.Reply.JSON<GitHub.Project.Item.Coder>, GitHub.Project.Refusal> {

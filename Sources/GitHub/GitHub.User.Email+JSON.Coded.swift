@@ -11,25 +11,27 @@ extension GitHub.User.Email {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.User.Email.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.User.Email {
-            let output = try object.parse(&input)
-            return GitHub.User.Email(
-                email: try GitHub.Reading.address(output.0),
-                primary: output.1,
-                verified: output.2,
-                visibility: output.3
-            )
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.User.Email {
+        let output = try object.parse(&input)
+        return GitHub.User.Email(
+            email: try GitHub.Reading.address(output.0),
+            primary: output.1,
+            verified: output.2,
+            visibility: output.3
+        )
+    }
 
-        public func serialize(_ output: borrowing GitHub.User.Email, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (GitHub.Reading.text(output.email), output.primary, output.verified, output.visibility),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.User.Email, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (GitHub.Reading.text(output.email), output.primary, output.verified, output.visibility),
+            into: &buffer
+        )
     }
 }
 

@@ -8,21 +8,23 @@ extension GitHub.Workflow.Trigger {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Workflow.Trigger.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Workflow.Trigger {
-            let output = try object.parse(&input)
-            guard !output.0.isEmpty else { throw .typeMismatch(expected: "ref", got: output.0) }
-            return GitHub.Workflow.Trigger(ref: output.0, inputs: output.1 ?? [:])
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Workflow.Trigger {
+        let output = try object.parse(&input)
+        guard !output.0.isEmpty else { throw .typeMismatch(expected: "ref", got: output.0) }
+        return GitHub.Workflow.Trigger(ref: output.0, inputs: output.1 ?? [:])
+    }
 
-        public func serialize(_ output: borrowing GitHub.Workflow.Trigger, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (output.ref, output.inputs.isEmpty ? nil : output.inputs),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Workflow.Trigger, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (output.ref, output.inputs.isEmpty ? nil : output.inputs),
+            into: &buffer
+        )
     }
 }
 

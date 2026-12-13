@@ -1,4 +1,5 @@
 import Byte
+import Cardinal
 import Email
 import HTTP
 import HTTP_Router
@@ -12,6 +13,14 @@ extension GitHub {
 }
 
 extension GitHub.Reading {
+    static func count(_ value: Int) throws(JSON.Error) -> Cardinal {
+        do throws(Cardinal.Error) {
+            return try Cardinal(value)
+        } catch {
+            throw .typeMismatch(expected: "count", got: "\(value)")
+        }
+    }
+
     static func uri(_ text: String) throws(JSON.Error) -> IETF.RFC.`3986`.URI {
         do throws(IETF.RFC.`3986`.Error) {
             return try IETF.RFC.`3986`.URI(text)

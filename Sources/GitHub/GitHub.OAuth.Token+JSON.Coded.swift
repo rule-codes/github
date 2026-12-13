@@ -9,21 +9,23 @@ extension GitHub.OAuth.Token {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.OAuth.Token.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.OAuth.Token {
-            let output = try object.parse(&input)
-            guard !output.0.isEmpty else { throw .typeMismatch(expected: "access token", got: output.0) }
-            return GitHub.OAuth.Token(value: output.0, type: output.1, scope: output.2 ?? "")
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.OAuth.Token {
+        let output = try object.parse(&input)
+        guard !output.0.isEmpty else { throw .typeMismatch(expected: "access token", got: output.0) }
+        return GitHub.OAuth.Token(value: output.0, type: output.1, scope: output.2 ?? "")
+    }
 
-        public func serialize(_ output: borrowing GitHub.OAuth.Token, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (output.value, output.type, output.scope),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.OAuth.Token, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (output.value, output.type, output.scope),
+            into: &buffer
+        )
     }
 }
 

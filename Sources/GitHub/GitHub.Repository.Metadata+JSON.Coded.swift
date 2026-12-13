@@ -47,95 +47,97 @@ extension GitHub.Repository.Metadata {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Repository.Metadata.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Metadata {
-            let output = try object.parse(&input)
-            guard let visibility = GitHub.Repository.Visibility(rawValue: output.21) else {
-                throw .typeMismatch(expected: "visibility", got: output.21)
-            }
-            guard let slug = GitHub.Repository.Slug(output.3) else { throw .typeMismatch(expected: "owner/name", got: output.3) }
-            let homepage = output.7.flatMap { $0.isEmpty ? nil : $0 }
-            return GitHub.Repository.Metadata(
-                id: .init(output.0),
-                node: output.1,
-                name: .init(output.2),
-                slug: slug,
-                owner: output.4,
-                html: try GitHub.Reading.uri(output.5),
-                url: try GitHub.Reading.uri(output.6),
-                homepage: try GitHub.Reading.uri(homepage),
-                description: output.8,
-                isPrivate: output.9,
-                isFork: output.10,
-                isArchived: output.11,
-                isDisabled: output.12,
-                isTemplate: output.13,
-                hasIssues: output.14,
-                hasProjects: output.15,
-                hasDownloads: output.16,
-                hasWiki: output.17,
-                hasPages: output.18,
-                isForkable: output.19,
-                language: output.20,
-                visibility: visibility,
-                branch: output.22,
-                topics: output.23,
-                license: output.24,
-                stargazers: output.25,
-                forks: output.26,
-                issues: output.27,
-                watchers: output.28,
-                size: output.29,
-                created: try GitHub.Reading.time(output.30),
-                updated: try GitHub.Reading.time(output.31),
-                pushed: try output.32.map(GitHub.Reading.time),
-                security: output.33.flatMap { $0 }.map { GitHub.Repository.Security(isScanning: $0 == "enabled") }
-            )
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Metadata {
+        let output = try object.parse(&input)
+        guard let visibility = GitHub.Repository.Visibility(rawValue: output.21) else {
+            throw .typeMismatch(expected: "visibility", got: output.21)
         }
+        guard let slug = GitHub.Repository.Slug(output.3) else { throw .typeMismatch(expected: "owner/name", got: output.3) }
+        let homepage = output.7.flatMap { $0.isEmpty ? nil : $0 }
+        return GitHub.Repository.Metadata(
+            id: .init(output.0),
+            node: output.1,
+            name: .init(output.2),
+            slug: slug,
+            owner: output.4,
+            html: try GitHub.Reading.uri(output.5),
+            url: try GitHub.Reading.uri(output.6),
+            homepage: try GitHub.Reading.uri(homepage),
+            description: output.8,
+            isPrivate: output.9,
+            isFork: output.10,
+            isArchived: output.11,
+            isDisabled: output.12,
+            isTemplate: output.13,
+            hasIssues: output.14,
+            hasProjects: output.15,
+            hasDownloads: output.16,
+            hasWiki: output.17,
+            hasPages: output.18,
+            isForkable: output.19,
+            language: output.20,
+            visibility: visibility,
+            branch: output.22,
+            topics: output.23,
+            license: output.24,
+            stargazers: output.25,
+            forks: output.26,
+            issues: output.27,
+            watchers: output.28,
+            size: output.29,
+            created: try GitHub.Reading.time(output.30),
+            updated: try GitHub.Reading.time(output.31),
+            pushed: try output.32.map(GitHub.Reading.time),
+            security: output.33.flatMap { $0 }.map { GitHub.Repository.Security(isScanning: $0 == "enabled") }
+        )
+    }
 
-        public func serialize(_ output: borrowing GitHub.Repository.Metadata, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (
-                    output.id.underlying,
-                    output.node,
-                    output.name.underlying,
-                    output.slug.description,
-                    output.owner,
-                    GitHub.Reading.text(output.html),
-                    GitHub.Reading.text(output.url),
-                    output.homepage.map(GitHub.Reading.text),
-                    output.description,
-                    output.isPrivate,
-                    output.isFork,
-                    output.isArchived,
-                    output.isDisabled,
-                    output.isTemplate,
-                    output.hasIssues,
-                    output.hasProjects,
-                    output.hasDownloads,
-                    output.hasWiki,
-                    output.hasPages,
-                    output.isForkable,
-                    output.language,
-                    output.visibility.rawValue,
-                    output.branch,
-                    output.topics,
-                    output.license,
-                    output.stargazers,
-                    output.forks,
-                    output.issues,
-                    output.watchers,
-                    output.size,
-                    GitHub.Reading.text(output.created),
-                    GitHub.Reading.text(output.updated),
-                    output.pushed.map(GitHub.Reading.text),
-                    output.security.map { .some($0.isScanning ? "enabled" : "disabled") }
-                ),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Repository.Metadata, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (
+                output.id.underlying,
+                output.node,
+                output.name.underlying,
+                output.slug.description,
+                output.owner,
+                GitHub.Reading.text(output.html),
+                GitHub.Reading.text(output.url),
+                output.homepage.map(GitHub.Reading.text),
+                output.description,
+                output.isPrivate,
+                output.isFork,
+                output.isArchived,
+                output.isDisabled,
+                output.isTemplate,
+                output.hasIssues,
+                output.hasProjects,
+                output.hasDownloads,
+                output.hasWiki,
+                output.hasPages,
+                output.isForkable,
+                output.language,
+                output.visibility.rawValue,
+                output.branch,
+                output.topics,
+                output.license,
+                output.stargazers,
+                output.forks,
+                output.issues,
+                output.watchers,
+                output.size,
+                GitHub.Reading.text(output.created),
+                GitHub.Reading.text(output.updated),
+                output.pushed.map(GitHub.Reading.text),
+                output.security.map { .some($0.isScanning ? "enabled" : "disabled") }
+            ),
+            into: &buffer
+        )
     }
 }
 

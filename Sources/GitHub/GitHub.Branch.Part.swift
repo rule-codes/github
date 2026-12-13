@@ -23,8 +23,12 @@ extension GitHub.Branch.Part: Coding {
 
     public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> GitHub.Branch.Name {
         var segments = [try GitHub.Routing.segment(&input)]
-        while let segment = try? GitHub.Routing.segment(&input) {
-            segments.append(segment)
+        while true {
+            do throws(HTTP.Router.Error) {
+                segments.append(try GitHub.Routing.segment(&input))
+            } catch {
+                break
+            }
         }
         return .init(segments.joined(separator: "/"))
     }

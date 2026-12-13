@@ -25,53 +25,55 @@ extension GitHub.User.Profile {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.User.Profile.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.User.Profile {
-            let output = try object.parse(&input)
-            let email = output.3.flatMap { $0.isEmpty ? nil : $0 }
-            return GitHub.User.Profile(
-                id: .init(output.1),
-                login: .init(output.0),
-                name: output.2,
-                email: try email.map(GitHub.Reading.address),
-                avatar: try GitHub.Reading.uri(output.4),
-                bio: output.5,
-                company: output.6,
-                blog: output.7,
-                location: output.8,
-                repositories: output.9,
-                gists: output.10,
-                followers: output.11,
-                following: output.12,
-                created: try GitHub.Reading.time(output.13),
-                updated: try GitHub.Reading.time(output.14)
-            )
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.User.Profile {
+        let output = try object.parse(&input)
+        let email = output.3.flatMap { $0.isEmpty ? nil : $0 }
+        return GitHub.User.Profile(
+            id: .init(output.1),
+            login: .init(output.0),
+            name: output.2,
+            email: try email.map(GitHub.Reading.address),
+            avatar: try GitHub.Reading.uri(output.4),
+            bio: output.5,
+            company: output.6,
+            blog: output.7,
+            location: output.8,
+            repositories: output.9,
+            gists: output.10,
+            followers: output.11,
+            following: output.12,
+            created: try GitHub.Reading.time(output.13),
+            updated: try GitHub.Reading.time(output.14)
+        )
+    }
 
-        public func serialize(_ output: borrowing GitHub.User.Profile, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (
-                    output.login.underlying,
-                    output.id.underlying,
-                    output.name,
-                    output.email.map(GitHub.Reading.text),
-                    GitHub.Reading.text(output.avatar),
-                    output.bio,
-                    output.company,
-                    output.blog,
-                    output.location,
-                    output.repositories,
-                    output.gists,
-                    output.followers,
-                    output.following,
-                    GitHub.Reading.text(output.created),
-                    GitHub.Reading.text(output.updated)
-                ),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.User.Profile, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (
+                output.login.underlying,
+                output.id.underlying,
+                output.name,
+                output.email.map(GitHub.Reading.text),
+                GitHub.Reading.text(output.avatar),
+                output.bio,
+                output.company,
+                output.blog,
+                output.location,
+                output.repositories,
+                output.gists,
+                output.followers,
+                output.following,
+                GitHub.Reading.text(output.created),
+                GitHub.Reading.text(output.updated)
+            ),
+            into: &buffer
+        )
     }
 }
 

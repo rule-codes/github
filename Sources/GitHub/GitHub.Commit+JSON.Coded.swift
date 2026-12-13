@@ -8,20 +8,22 @@ extension GitHub.Commit {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Commit.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Commit {
-            let output = try object.parse(&input)
-            return GitHub.Commit(sha: output.0, parents: output.1)
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Commit {
+        let output = try object.parse(&input)
+        return GitHub.Commit(sha: output.0, parents: output.1)
+    }
 
-        public func serialize(_ output: borrowing GitHub.Commit, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (output.sha, output.parents),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Commit, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (output.sha, output.parents),
+            into: &buffer
+        )
     }
 }
 

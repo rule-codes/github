@@ -6,7 +6,7 @@ extension GitHub {
     @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     @frozen public struct Projects: Projects.Interface, Sendable {
         public protocol Interface {
-            func add(_ item: GitHub.Project.AddItem) async throws(GitHub.Failure) -> GitHub.Project.Item
+            func add(_ item: GitHub.Project.Addition) async throws(GitHub.Failure) -> GitHub.Project.Item
         }
     }
 }

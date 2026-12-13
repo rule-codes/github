@@ -15,3 +15,15 @@ extension GitHub.Workflow.Identifier: CustomStringConvertible {
         }
     }
 }
+
+extension GitHub.Workflow.Identifier: LosslessStringConvertible {
+    public init?(_ description: String) {
+        guard !description.isEmpty, description != ".", description != ".." else { return nil }
+        self =
+            if let id = UInt64(description) {
+                .id(.init(id))
+            } else {
+                .file(description)
+            }
+    }
+}

@@ -17,7 +17,9 @@
             Self.record("GitHub.App.Token.Coder.serialize(_:into:)", expected: 1) {
                 var bytes: [UInt8] = []
                 bytes.reserveCapacity(1024)
-                try? GitHub.App.Token.coder.serialize(token, into: &bytes)
+                do throws(JSON.Error) {
+                    try GitHub.App.Token.coder.serialize(token, into: &bytes)
+                } catch {}
                 Benchmark.consume(bytes)
             }
         }

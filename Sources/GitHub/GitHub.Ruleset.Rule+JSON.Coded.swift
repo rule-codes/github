@@ -8,20 +8,22 @@ extension GitHub.Ruleset.Rule {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Ruleset.Rule.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Ruleset.Rule {
-            let output = try object.parse(&input)
-            return GitHub.Ruleset.Rule(type: output.0, ruleset: output.1)
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Ruleset.Rule {
+        let output = try object.parse(&input)
+        return GitHub.Ruleset.Rule(type: output.0, ruleset: output.1)
+    }
 
-        public func serialize(_ output: borrowing GitHub.Ruleset.Rule, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (output.type, output.ruleset),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Ruleset.Rule, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (output.type, output.ruleset),
+            into: &buffer
+        )
     }
 }
 

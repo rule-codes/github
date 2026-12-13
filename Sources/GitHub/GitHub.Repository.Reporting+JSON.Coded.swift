@@ -7,20 +7,22 @@ extension GitHub.Repository.Reporting {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Repository.Reporting.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Reporting {
-            let output = try object.parse(&input)
-            return GitHub.Repository.Reporting(isEnabled: output)
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Reporting {
+        let output = try object.parse(&input)
+        return GitHub.Repository.Reporting(isEnabled: output)
+    }
 
-        public func serialize(_ output: borrowing GitHub.Repository.Reporting, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                output.isEnabled,
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Repository.Reporting, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            output.isEnabled,
+            into: &buffer
+        )
     }
 }
 

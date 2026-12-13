@@ -4,7 +4,7 @@ import Testing
 @testable import GitHub
 
 enum `GitHub JSON Tests` {
-    static func fixture<Coder: JSON.Coding>(_ text: String, _ coder: Coder) throws -> Coder.Output {
+    static func fixture<Coder: JSON.Coding>(_ text: String, _ coder: Coder) throws(JSON.Error) -> Coder.Output {
         let value = try coder.parse(text)
         var written: [UInt8] = []
         try coder.serialize(value, into: &written)
@@ -201,10 +201,10 @@ extension `GitHub JSON Tests` {
                 GitHub.Project.Item.coder
             )
             #expect(item.id == "PVTI_1")
-            let add = GitHub.Project.AddItem(projectNodeID: "P_1", contentNodeID: "I_1")
+            let add = GitHub.Project.Addition(project: "P_1", content: "I_1")
             var written: [UInt8] = []
-            try GitHub.Project.AddItem.coder.serialize(add, into: &written)
-            #expect(try GitHub.Project.AddItem.coder.parse(String(decoding: written, as: UTF8.self)) == add)
+            try GitHub.Project.Addition.coder.serialize(add, into: &written)
+            #expect(try GitHub.Project.Addition.coder.parse(String(decoding: written, as: UTF8.self)) == add)
 
             let page = try `GitHub JSON Tests`.fixture(
                 #"{"data":{"repositoryOwner":{"__typename":"Organization","repositories":{"totalCount":2,"#

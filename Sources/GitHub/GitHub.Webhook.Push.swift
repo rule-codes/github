@@ -16,9 +16,11 @@ extension GitHub.Webhook {
             self.private = `private`
             self.branch = branch
         }
-
-        public var isDefault: Bool { !branch.isEmpty && ref == "refs/heads/\(branch)" }
     }
+}
+
+extension GitHub.Webhook.Push {
+    public var isDefault: Bool { !branch.isEmpty && ref == "refs/heads/\(branch)" }
 }
 
 extension GitHub.Webhook.Push {

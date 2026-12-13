@@ -9,20 +9,22 @@ extension GitHub.Repository.Stargazer {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Repository.Stargazer.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Stargazer {
-            let output = try object.parse(&input)
-            return GitHub.Repository.Stargazer(user: output.1, starred: try GitHub.Reading.time(output.0))
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Stargazer {
+        let output = try object.parse(&input)
+        return GitHub.Repository.Stargazer(user: output.1, starred: try GitHub.Reading.time(output.0))
+    }
 
-        public func serialize(_ output: borrowing GitHub.Repository.Stargazer, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (GitHub.Reading.text(output.starred), output.user),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Repository.Stargazer, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (GitHub.Reading.text(output.starred), output.user),
+            into: &buffer
+        )
     }
 }
 

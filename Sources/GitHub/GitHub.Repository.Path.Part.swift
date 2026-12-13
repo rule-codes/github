@@ -22,8 +22,12 @@ extension GitHub.Repository.Path.Part: Coding {
 
     public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> GitHub.Repository.Path {
         var segments = [try GitHub.Routing.segment(&input)]
-        while let segment = try? GitHub.Routing.segment(&input) {
-            segments.append(segment)
+        while true {
+            do throws(HTTP.Router.Error) {
+                segments.append(try GitHub.Routing.segment(&input))
+            } catch {
+                break
+            }
         }
         guard let path = GitHub.Repository.Path(segments: segments) else { throw .mismatch }
         return path

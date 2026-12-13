@@ -14,36 +14,38 @@ extension GitHub.Workflow.Run.Job {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Workflow.Run.Job.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Workflow.Run.Job {
-            let output = try object.parse(&input)
-            return GitHub.Workflow.Run.Job(
-                id: output.0,
-                name: output.1,
-                queued: try GitHub.Reading.moment(output.2),
-                started: try GitHub.Reading.moment(output.3),
-                completed: try GitHub.Reading.moment(output.4),
-                conclusion: output.5.flatMap(GitHub.Workflow.Run.Job.Conclusion.init(rawValue:)),
-                runner: output.6
-            )
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Workflow.Run.Job {
+        let output = try object.parse(&input)
+        return GitHub.Workflow.Run.Job(
+            id: output.0,
+            name: output.1,
+            queued: try GitHub.Reading.moment(output.2),
+            started: try GitHub.Reading.moment(output.3),
+            completed: try GitHub.Reading.moment(output.4),
+            conclusion: output.5.flatMap(GitHub.Workflow.Run.Job.Conclusion.init(rawValue:)),
+            runner: output.6
+        )
+    }
 
-        public func serialize(_ output: borrowing GitHub.Workflow.Run.Job, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (
-                    output.id,
-                    output.name,
-                    output.queued.map(GitHub.Reading.text),
-                    output.started.map(GitHub.Reading.text),
-                    output.completed.map(GitHub.Reading.text),
-                    output.conclusion?.rawValue,
-                    output.runner
-                ),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Workflow.Run.Job, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (
+                output.id,
+                output.name,
+                output.queued.map(GitHub.Reading.text),
+                output.started.map(GitHub.Reading.text),
+                output.completed.map(GitHub.Reading.text),
+                output.conclusion?.rawValue,
+                output.runner
+            ),
+            into: &buffer
+        )
     }
 }
 

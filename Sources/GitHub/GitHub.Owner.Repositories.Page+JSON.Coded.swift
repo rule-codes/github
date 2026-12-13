@@ -1,3 +1,4 @@
+import Cardinal
 public import JSON
 import Tagged
 
@@ -44,57 +45,59 @@ extension GitHub.Owner.Repositories.Page {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Owner.Repositories.Page.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Owner.Repositories.Page {
-            let output = try object.parse(&input)
-            guard output.1 != true else { throw .typeMismatch(expected: "data", got: "errors") }
-            guard let data = output.0 else { throw .typeMismatch(expected: "data", got: "null") }
-            guard let owner = data else { return GitHub.Owner.Repositories.Page(kind: nil, total: 0, entries: [], next: nil) }
-            guard let kind = GitHub.Owner.Kind(rawValue: owner.0) else { throw .typeMismatch(expected: "Organization or User", got: owner.0) }
-            let repositories = owner.1
-            var entries: [GitHub.Owner.Repositories.Entry] = []
-            for node in repositories.2 {
-                guard let visibility = GitHub.Repository.Visibility(rawValue: node.1.lowercased()) else {
-                    throw .typeMismatch(expected: "visibility", got: node.1)
-                }
-                guard !node.0.isEmpty else { throw .typeMismatch(expected: "repository name", got: node.0) }
-                let description = node.4.flatMap { $0.isEmpty ? nil : $0 }
-                entries.append(.init(name: .init(node.0), visibility: visibility, archived: node.2, empty: node.3, description: description))
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Owner.Repositories.Page {
+        let output = try object.parse(&input)
+        guard output.1 != true else { throw .typeMismatch(expected: "data", got: "errors") }
+        guard let data = output.0 else { throw .typeMismatch(expected: "data", got: "null") }
+        guard let owner = data else { return GitHub.Owner.Repositories.Page(kind: nil, total: 0, entries: [], next: nil) }
+        guard let kind = GitHub.Owner.Kind(rawValue: owner.0) else { throw .typeMismatch(expected: "Organization or User", got: owner.0) }
+        let repositories = owner.1
+        var entries: [GitHub.Owner.Repositories.Entry] = []
+        for node in repositories.2 {
+            guard let visibility = GitHub.Repository.Visibility(rawValue: node.1.lowercased()) else {
+                throw .typeMismatch(expected: "visibility", got: node.1)
             }
-            let next: String?
-            if repositories.1.0 {
-                guard let cursor = repositories.1.1 else { throw .typeMismatch(expected: "end cursor", got: "null") }
-                next = cursor
-            } else {
-                next = nil
-            }
-            return GitHub.Owner.Repositories.Page(kind: kind, total: repositories.0, entries: entries, next: next)
+            guard !node.0.isEmpty else { throw .typeMismatch(expected: "repository name", got: node.0) }
+            let description = node.4.flatMap { $0.isEmpty ? nil : $0 }
+            entries.append(.init(name: .init(node.0), visibility: visibility, archived: node.2, empty: node.3, description: description))
         }
+        let next: String?
+        if repositories.1.0 {
+            guard let cursor = repositories.1.1 else { throw .typeMismatch(expected: "end cursor", got: "null") }
+            next = cursor
+        } else {
+            next = nil
+        }
+        return GitHub.Owner.Repositories.Page(kind: kind, total: try GitHub.Reading.count(repositories.0), entries: entries, next: next)
+    }
 
-        public func serialize(_ output: borrowing GitHub.Owner.Repositories.Page, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (
-                    .some(
-                        output.kind.map { kind in
+    public func serialize(_ output: borrowing GitHub.Owner.Repositories.Page, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (
+                .some(
+                    output.kind.map { kind in
+                        (
+                            kind.rawValue,
                             (
-                                kind.rawValue,
-                                (
-                                    output.total,
-                                    (output.next != nil, output.next),
-                                    output.entries.map { entry in
-                                        (entry.name.underlying, entry.visibility.rawValue.uppercased(), entry.archived, entry.empty, entry.description)
-                                    }
-                                )
+                                Int(clamping: output.total),
+                                (output.next != nil, output.next),
+                                output.entries.map { entry in
+                                    (entry.name.underlying, entry.visibility.rawValue.uppercased(), entry.archived, entry.empty, entry.description)
+                                }
                             )
-                        }
-                    ),
-                    nil
+                        )
+                    }
                 ),
-                into: &buffer
-            )
-        }
+                nil
+            ),
+            into: &buffer
+        )
     }
 }
 

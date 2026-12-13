@@ -13,30 +13,32 @@ extension GitHub.Repository.Summary {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Repository.Summary.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Summary {
-            let output = try object.parse(&input)
-            guard let visibility = GitHub.Repository.Visibility(rawValue: output.5) else {
-                throw .typeMismatch(expected: "visibility", got: output.5)
-            }
-            return GitHub.Repository.Summary(
-                id: .init(output.0),
-                name: .init(output.1),
-                archived: output.2,
-                disabled: output.3,
-                fork: output.4,
-                visibility: visibility
-            )
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Repository.Summary {
+        let output = try object.parse(&input)
+        guard let visibility = GitHub.Repository.Visibility(rawValue: output.5) else {
+            throw .typeMismatch(expected: "visibility", got: output.5)
         }
+        return GitHub.Repository.Summary(
+            id: .init(output.0),
+            name: .init(output.1),
+            archived: output.2,
+            disabled: output.3,
+            fork: output.4,
+            visibility: visibility
+        )
+    }
 
-        public func serialize(_ output: borrowing GitHub.Repository.Summary, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (output.id.underlying, output.name.underlying, output.archived, output.disabled, output.fork, output.visibility.rawValue),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Repository.Summary, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (output.id.underlying, output.name.underlying, output.archived, output.disabled, output.fork, output.visibility.rawValue),
+            into: &buffer
+        )
     }
 }
 

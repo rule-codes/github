@@ -15,36 +15,38 @@ extension GitHub.Issue.Comments.Entry {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Issue.Comments.Entry.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Issue.Comments.Entry {
-            let output = try object.parse(&input)
-            return GitHub.Issue.Comments.Entry(
-                id: .init(output.0),
-                body: output.1,
-                author: .init(output.2),
-                association: output.3 ?? "",
-                app: output.4.flatMap { $0 },
-                created: try GitHub.Reading.time(output.5),
-                address: output.6 ?? ""
-            )
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Issue.Comments.Entry {
+        let output = try object.parse(&input)
+        return GitHub.Issue.Comments.Entry(
+            id: .init(output.0),
+            body: output.1,
+            author: .init(output.2),
+            association: output.3 ?? "",
+            app: output.4.flatMap { $0 },
+            created: try GitHub.Reading.time(output.5),
+            address: output.6 ?? ""
+        )
+    }
 
-        public func serialize(_ output: borrowing GitHub.Issue.Comments.Entry, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (
-                    output.id.underlying,
-                    output.body,
-                    output.author.underlying,
-                    output.association,
-                    output.app.map { .some($0) },
-                    GitHub.Reading.text(output.created),
-                    output.address
-                ),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Issue.Comments.Entry, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (
+                output.id.underlying,
+                output.body,
+                output.author.underlying,
+                output.association,
+                output.app.map { .some($0) },
+                GitHub.Reading.text(output.created),
+                output.address
+            ),
+            into: &buffer
+        )
     }
 }
 

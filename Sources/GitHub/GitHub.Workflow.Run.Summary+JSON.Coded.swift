@@ -10,24 +10,26 @@ extension GitHub.Workflow.Run.Summary {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension GitHub.Workflow.Run.Summary.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Workflow.Run.Summary {
-            let output = try object.parse(&input)
-            return GitHub.Workflow.Run.Summary(
-                id: .init(output.0),
-                status: output.1.flatMap(GitHub.Workflow.Run.Status.init(rawValue:)),
-                conclusion: output.2
-            )
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> GitHub.Workflow.Run.Summary {
+        let output = try object.parse(&input)
+        return GitHub.Workflow.Run.Summary(
+            id: .init(output.0),
+            status: output.1.flatMap(GitHub.Workflow.Run.Status.init(rawValue:)),
+            conclusion: output.2
+        )
+    }
 
-        public func serialize(_ output: borrowing GitHub.Workflow.Run.Summary, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (output.id.underlying, output.status?.rawValue, output.conclusion),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing GitHub.Workflow.Run.Summary, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (output.id.underlying, output.status?.rawValue, output.conclusion),
+            into: &buffer
+        )
     }
 }
 
