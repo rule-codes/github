@@ -29,7 +29,7 @@ struct `GitHub.Webhook Tests` {
         Array(
             """
             {"action":"completed","workflow_run":{"id":\(id),"name":"CI","html_url":"https://github.com/octo/widgets/actions/runs/42",\
-            "head_branch":"main","head_sha":"\(head)","event":"push","conclusion":"failure"},\
+            "head_branch":"main","head_sha":"\(head)","event":"push","conclusion":"failure","display_title":"Add a widget"},\
             "repository":{"full_name":"\(repository)","private":false}}
             """.utf8
         )
@@ -49,7 +49,8 @@ struct `GitHub.Webhook Tests` {
                     branch: "main",
                     head: "0123456789abcdef0123456789abcdef01234567",
                     event: "push",
-                    conclusion: "failure"
+                    conclusion: "failure",
+                    title: "Add a widget"
                 )
         )
     }
@@ -58,7 +59,7 @@ struct `GitHub.Webhook Tests` {
         let body = Array(#"{"action":"requested","workflow_run":{"id":7,"name":"CI","head_sha":"\#(String(repeating: "ab", count: 32))"},"repository":{"full_name":"octo/widgets"}}"#.utf8)
         let run = GitHub.Webhook.Run(body)
         #expect(run?.private == true)
-        #expect(run?.conclusion.isEmpty == true && run?.branch.isEmpty == true)
+        #expect(run?.conclusion.isEmpty == true && run?.branch.isEmpty == true && run?.title.isEmpty == true)
     }
 
     @Test(arguments: ["octo/../etc", "octo/..", "octo", "octo/wid gets", "octo/wid?gets", "/widgets"])

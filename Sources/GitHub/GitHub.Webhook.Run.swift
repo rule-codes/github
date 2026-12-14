@@ -13,6 +13,7 @@ extension GitHub.Webhook {
         public let head: String
         public let event: String
         public let conclusion: String
+        public let title: String
 
         public init(
             action: String,
@@ -24,7 +25,8 @@ extension GitHub.Webhook {
             branch: String,
             head: String,
             event: String,
-            conclusion: String
+            conclusion: String,
+            title: String = ""
         ) {
             self.action = action
             self.repository = repository
@@ -36,6 +38,7 @@ extension GitHub.Webhook {
             self.head = head
             self.event = event
             self.conclusion = conclusion
+            self.title = title
         }
     }
 }
@@ -60,7 +63,8 @@ extension GitHub.Webhook.Run {
             branch: String(run["head_branch"]),
             head: head,
             event: String(run["event"]),
-            conclusion: String(run["conclusion"])
+            conclusion: String(run["conclusion"]),
+            title: String(run["display_title"])
         )
     }
 }
