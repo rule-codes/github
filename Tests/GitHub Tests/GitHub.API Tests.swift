@@ -4,6 +4,7 @@ import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
 import IETF_RFC_3986
+import IETF_RFC_7636
 import IETF_RFC_9110
 import Interface
 import Operation
@@ -148,6 +149,24 @@ extension GitHub.API.Test.Unit {
                 == "https://github.com/login/oauth/authorize?client_id=Iv1.abc&redirect_uri=https%3A%2F%2Frule.codes%2Fcallback"
                 + "&scope=read%3Auser%20user%3Aemail&state=a%20b"
         )
+    }
+
+    @Test
+    func `the OAuth authorization address carries a PKCE challenge, and the exchange its verifier`() throws {
+        let challenge = try IETF.RFC.`7636`.Code.Challenge("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", method: .s256)
+        let authorization = GitHub.OAuth.Authorization(
+            client: "Iv1.abc",
+            redirect: .init(unchecked: "https://rule.codes/callback"),
+            scopes: ["user:email"],
+            state: "s",
+            challenge: challenge
+        )
+        let exchange = try printed(.oauth(.exchange(.init(client: "c", secret: "s", code: "x", verifier: "the-verifier"))))
+
+        #expect(
+            "\(try authorization.address)".hasSuffix("&state=s&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256")
+        )
+        #expect(text(exchange.content) == #"{"client_id":"c","client_secret":"s","code":"x","code_verifier":"the-verifier"}"#)
     }
 }
 

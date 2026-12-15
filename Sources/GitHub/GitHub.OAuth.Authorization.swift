@@ -1,18 +1,27 @@
 public import IETF_RFC_3986
+public import IETF_RFC_7636
 
 extension GitHub.OAuth {
-    // UNFROZEN: an OAuth request that may gain parameters, such as a PKCE challenge.
+    // UNFROZEN: an OAuth request that may gain parameters.
     public struct Authorization: Equatable, Hashable, Sendable {
         public let client: String
         public let redirect: IETF.RFC.`3986`.URI
         public let scopes: [String]
         public let state: String
+        public let challenge: IETF.RFC.`7636`.Code.Challenge?
 
-        public init(client: String, redirect: IETF.RFC.`3986`.URI, scopes: [String], state: String) {
+        public init(
+            client: String,
+            redirect: IETF.RFC.`3986`.URI,
+            scopes: [String],
+            state: String,
+            challenge: IETF.RFC.`7636`.Code.Challenge? = nil
+        ) {
             self.client = client
             self.redirect = redirect
             self.scopes = scopes
             self.state = state
+            self.challenge = challenge
         }
     }
 }
@@ -20,14 +29,15 @@ extension GitHub.OAuth {
 extension GitHub.OAuth.Authorization {
     public var address: IETF.RFC.`3986`.URI {
         get throws(IETF.RFC.`3986`.Error) {
-            let query = [
+            let pairs = [
                 ("client_id", client),
                 ("redirect_uri", "\(redirect)"),
                 ("scope", scopes.joined(separator: " ")),
                 ("state", state),
             ]
-            .map { $0.0 + "=" + Self.escaped($0.1) }
-            .joined(separator: "&")
+            let query = (pairs + (challenge?.parameters.map { ($0.name, $0.value) } ?? []))
+                .map { $0.0 + "=" + Self.escaped($0.1) }
+                .joined(separator: "&")
             return try IETF.RFC.`3986`.URI("https://github.com/login/oauth/authorize?" + query)
         }
     }
