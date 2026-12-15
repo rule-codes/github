@@ -18,24 +18,15 @@ extension GitHub.Repository.Path.Part: Coding {
 
     public typealias Failure = HTTP.Router.Error
 
-    public typealias Body = Never
+    @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
 
-    public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> GitHub.Repository.Path {
-        var segments = [try GitHub.Routing.segment(&input)]
-        while true {
-            do throws(HTTP.Router.Error) {
-                segments.append(try GitHub.Routing.segment(&input))
-            } catch {
-                break
-            }
-        }
-        guard let path = GitHub.Repository.Path(segments: segments) else { throw .mismatch }
-        return path
-    }
-
-    public func serialize(_ output: GitHub.Repository.Path, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        for segment in output.segments {
-            try GitHub.Routing.segment(segment, into: &buffer)
-        }
+    public var body: some HTTP.Router.`Protocol`<GitHub.Repository.Path> {
+        HTTP.Segments.Value<String>().map(
+            to: { segments throws(HTTP.Router.Error) -> GitHub.Repository.Path in
+                guard let path = GitHub.Repository.Path(segments: segments) else { throw .mismatch }
+                return path
+            },
+            from: { path in path.segments }
+        )
     }
 }

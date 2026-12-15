@@ -18,28 +18,28 @@ extension GitHub.Workflow.Runs.Part: Coding {
 
     public typealias Failure = HTTP.Router.Error
 
-    public typealias Body = Never
+    @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
 
-    public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> GitHub.Workflow.Runs {
-        let repository = try GitHub.Repository.Slug.Part().parse(&input)
-        try GitHub.Routing.fixed("actions/workflows", &input)
-        let workflow = try GitHub.Workflow.Identifier.Part().parse(&input)
-        try GitHub.Routing.fixed("runs", &input)
-        return .init(
-            repository: repository,
-            workflow: workflow,
-            page: try HTTP.Query.Field<GitHub.Page.Number>("page").parse(&input),
-            size: try HTTP.Query.Field<GitHub.Page.Size>("per_page").parse(&input)
+    public var body: some HTTP.Router.`Protocol`<GitHub.Workflow.Runs> {
+        Coder.Witness(HTTP.Router.Request.self, HTTP.Router.Request.self) {
+            GitHub.Repository.Slug.Part()
+            "actions/workflows"
+            GitHub.Workflow.Identifier.Part()
+            "runs"
+            HTTP.Query.Field<GitHub.Page.Size>("per_page")
+            HTTP.Query.Field<GitHub.Page.Number>("page")
+        }
+        .map(
+            to: { parts in
+                GitHub.Workflow.Runs(
+                    repository: parts.first.first.first,
+                    workflow: parts.first.first.second,
+                    page: parts.second,
+                    size: parts.first.second
+                )
+            },
+            from: { runs in Pair(Pair(Pair(runs.repository, runs.workflow), runs.size), runs.page) }
         )
-    }
-
-    public func serialize(_ output: GitHub.Workflow.Runs, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        try GitHub.Repository.Slug.Part().serialize(output.repository, into: &buffer)
-        try GitHub.Routing.fixed("actions/workflows", into: &buffer)
-        try GitHub.Workflow.Identifier.Part().serialize(output.workflow, into: &buffer)
-        try GitHub.Routing.fixed("runs", into: &buffer)
-        try HTTP.Query.Field<GitHub.Page.Size>("per_page").serialize(output.size, into: &buffer)
-        try HTTP.Query.Field<GitHub.Page.Number>("page").serialize(output.page, into: &buffer)
     }
 }
 

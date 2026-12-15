@@ -18,15 +18,15 @@ extension GitHub.Workflow.Identifier.Part: Coding {
 
     public typealias Failure = HTTP.Router.Error
 
-    public typealias Body = Never
+    @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
 
-    public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> GitHub.Workflow.Identifier {
-        guard let identifier = GitHub.Workflow.Identifier(try GitHub.Routing.segment(&input)) else { throw .mismatch }
-        return identifier
-    }
-
-    public func serialize(_ output: GitHub.Workflow.Identifier, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        guard GitHub.Routing.safe(output.description, dots: true) else { throw .unprintable }
-        try GitHub.Routing.segment(output.description, into: &buffer)
+    public var body: some HTTP.Router.`Protocol`<GitHub.Workflow.Identifier> {
+        GitHub.Routing.name { GitHub.Routing.safe($0, dots: true) }.map(
+            to: { text throws(HTTP.Router.Error) -> GitHub.Workflow.Identifier in
+                guard let identifier = GitHub.Workflow.Identifier(text) else { throw .mismatch }
+                return identifier
+            },
+            from: { identifier in identifier.description }
+        )
     }
 }

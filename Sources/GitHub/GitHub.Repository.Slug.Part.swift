@@ -2,7 +2,6 @@ public import Coder
 public import HTTP
 public import HTTP_Router
 public import IETF_RFC_9110
-import Tagged
 
 extension GitHub.Repository.Slug {
     @frozen public struct Part: Sendable {
@@ -19,20 +18,16 @@ extension GitHub.Repository.Slug.Part: Coding {
 
     public typealias Failure = HTTP.Router.Error
 
-    public typealias Body = Never
+    @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
 
-    public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> GitHub.Repository.Slug {
-        let owner = try GitHub.Routing.segment(&input)
-        let name = try GitHub.Routing.segment(&input)
-        return .init(owner: .init(owner), name: .init(name))
-    }
-
-    public func serialize(_ output: GitHub.Repository.Slug, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        guard
-            GitHub.Routing.safe(output.owner.underlying, dots: false),
-            GitHub.Routing.safe(output.name.underlying, dots: true)
-        else { throw .unprintable }
-        try GitHub.Routing.segment(output.owner.underlying, into: &buffer)
-        try GitHub.Routing.segment(output.name.underlying, into: &buffer)
+    public var body: some HTTP.Router.`Protocol`<GitHub.Repository.Slug> {
+        Coder.Witness(HTTP.Router.Request.self, HTTP.Router.Request.self) {
+            GitHub.Routing.name { GitHub.Routing.safe($0, dots: false) }
+            GitHub.Routing.name { GitHub.Routing.safe($0, dots: true) }
+        }
+        .map(
+            to: { parts in GitHub.Repository.Slug(owner: .init(parts.first), name: .init(parts.second)) },
+            from: { slug in Pair(slug.owner.underlying, slug.name.underlying) }
+        )
     }
 }

@@ -1,3 +1,4 @@
+import Coder
 import HTTP
 import HTTP_Router
 import IETF_RFC_3339
@@ -8,43 +9,60 @@ extension GitHub {
 }
 
 extension GitHub.Routing {
-    static func segment(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> String {
-        let segment = try HTTP.Segment.Value<String>().parse(&input)
-        guard !segment.isEmpty, segment != ".", segment != ".." else { throw .mismatch }
-        return segment
+    static func name(
+        printable: @escaping @Sendable (String) -> Bool = { _ in true }
+    ) -> some HTTP.Router.`Protocol`<String> {
+        HTTP.Segment.Value<String>().map(
+            to: { text throws(HTTP.Router.Error) -> String in
+                guard proper(text) else { throw .mismatch }
+                return text
+            },
+            from: { text throws(HTTP.Router.Error) -> String in
+                guard proper(text), printable(text) else { throw .unprintable }
+                return text
+            }
+        )
     }
 
-    static func segment(_ text: String, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        guard !text.isEmpty, text != ".", text != ".." else { throw .unprintable }
-        try HTTP.Segment.Value<String>().serialize(text, into: &buffer)
+    static var names: some HTTP.Router.`Protocol`<String> {
+        HTTP.Segments.Value<String>().map(
+            to: { segments throws(HTTP.Router.Error) -> String in
+                guard segments.allSatisfy(proper) else { throw .mismatch }
+                return segments.joined(separator: "/")
+            },
+            from: { text throws(HTTP.Router.Error) -> [String] in
+                guard let segments = names(text), segments.allSatisfy({ safe($0, dots: true) }) else { throw .unprintable }
+                return segments
+            }
+        )
     }
 
-    static func fixed(_ segments: String, _ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        try HTTP.Segments(segments).parse(&input)
+    static func time(_ name: String) -> some HTTP.Router.`Protocol`<IETF.RFC.`3339`.DateTime?> {
+        HTTP.Query.Field<String>.Optional(name).map(
+            to: { text throws(HTTP.Router.Error) -> IETF.RFC.`3339`.DateTime? in
+                guard let text else { return nil }
+                do throws(IETF.RFC.`3339`.DateTime.Error) {
+                    return try IETF.RFC.`3339`.DateTime(text)
+                } catch {
+                    throw .malformed
+                }
+            },
+            from: { time in time.map { "\($0)" } }
+        )
     }
+}
 
-    static func fixed(_ segments: String, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        try HTTP.Segments(segments).serialize((), into: &buffer)
+extension GitHub.Routing {
+    static func proper(_ segment: String) -> Bool {
+        !segment.isEmpty && segment != "." && segment != ".."
     }
 
     static func names(_ text: String) -> [String]? {
         let segments = text.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
-        guard !segments.isEmpty, segments.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }) else { return nil }
+        guard !segments.isEmpty, segments.allSatisfy(proper) else { return nil }
         return segments
     }
-}
 
-extension GitHub.Routing {
-    static func time(_ text: String) throws(HTTP.Router.Error) -> IETF.RFC.`3339`.DateTime {
-        do throws(IETF.RFC.`3339`.DateTime.Error) {
-            return try IETF.RFC.`3339`.DateTime(text)
-        } catch {
-            throw .malformed
-        }
-    }
-}
-
-extension GitHub.Routing {
     static func safe(_ text: String, dots: Bool) -> Bool {
         !text.isEmpty
             && text.utf8.allSatisfy { byte in

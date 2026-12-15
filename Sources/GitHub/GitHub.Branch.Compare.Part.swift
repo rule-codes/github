@@ -2,7 +2,6 @@ public import Coder
 public import HTTP
 public import HTTP_Router
 public import IETF_RFC_9110
-import Tagged
 
 extension GitHub.Branch.Compare {
     @frozen public struct Part: Sendable {
@@ -19,25 +18,30 @@ extension GitHub.Branch.Compare.Part: Coding {
 
     public typealias Failure = HTTP.Router.Error
 
-    public typealias Body = Never
+    @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
 
-    public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> GitHub.Branch.Compare {
-        let repository = try GitHub.Repository.Slug.Part().parse(&input)
-        try GitHub.Routing.fixed("compare", &input)
-        let range = try GitHub.Branch.Part().parse(&input).underlying
-        _ = try HTTP.Query.Field<Int>.Optional("per_page").parse(&input)
-        guard let dots = range.firstRange(of: "...") else { throw .mismatch }
-        let base = String(range[..<dots.lowerBound])
-        let head = String(range[dots.upperBound...])
-        guard GitHub.Routing.names(base) != nil, GitHub.Routing.names(head) != nil else { throw .mismatch }
-        return .init(repository: repository, base: .init(base), head: .init(head))
-    }
-
-    public func serialize(_ output: GitHub.Branch.Compare, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        guard GitHub.Routing.names(output.base.underlying) != nil, !output.base.underlying.contains("...") else { throw .unprintable }
-        try GitHub.Repository.Slug.Part().serialize(output.repository, into: &buffer)
-        try GitHub.Routing.fixed("compare", into: &buffer)
-        try GitHub.Branch.Part().serialize(.init(output.base.underlying + "..." + output.head.underlying), into: &buffer)
-        try HTTP.Query.Field<Int>("per_page").serialize(1, into: &buffer)
+    public var body: some HTTP.Router.`Protocol`<GitHub.Branch.Compare> {
+        Coder.Witness(HTTP.Router.Request.self, HTTP.Router.Request.self) {
+            GitHub.Repository.Slug.Part()
+            "compare"
+            GitHub.Branch.Part()
+            HTTP.Query.Field<Int>.Optional("per_page").map(to: { _ in () }, from: { 1 })
+        }
+        .map(
+            to: { parts throws(HTTP.Router.Error) -> GitHub.Branch.Compare in
+                let range = parts.second.underlying
+                guard let dots = range.firstRange(of: "...") else { throw .mismatch }
+                let base = String(range[..<dots.lowerBound])
+                let head = String(range[dots.upperBound...])
+                guard GitHub.Routing.names(base) != nil, GitHub.Routing.names(head) != nil else { throw .mismatch }
+                return GitHub.Branch.Compare(repository: parts.first, base: .init(base), head: .init(head))
+            },
+            from: { compare throws(HTTP.Router.Error) -> Pair<GitHub.Repository.Slug, GitHub.Branch.Name> in
+                guard GitHub.Routing.names(compare.base.underlying) != nil, !compare.base.underlying.contains("...") else {
+                    throw .unprintable
+                }
+                return Pair(compare.repository, .init(compare.base.underlying + "..." + compare.head.underlying))
+            }
+        )
     }
 }

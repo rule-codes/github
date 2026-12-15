@@ -2,7 +2,6 @@ public import Coder
 public import HTTP
 public import HTTP_Router
 public import IETF_RFC_9110
-import Tagged
 
 extension GitHub.Workflow.Run.Jobs {
     @frozen public struct Part: Sendable {
@@ -19,28 +18,28 @@ extension GitHub.Workflow.Run.Jobs.Part: Coding {
 
     public typealias Failure = HTTP.Router.Error
 
-    public typealias Body = Never
+    @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
 
-    public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> GitHub.Workflow.Run.Jobs {
-        let repository = try GitHub.Repository.Slug.Part().parse(&input)
-        try GitHub.Routing.fixed("actions/runs", &input)
-        let run = try HTTP.Segment.Value<UInt64>().parse(&input)
-        try GitHub.Routing.fixed("jobs", &input)
-        return .init(
-            repository: repository,
-            run: .init(run),
-            page: try HTTP.Query.Field<GitHub.Page.Number>("page").parse(&input),
-            size: try HTTP.Query.Field<GitHub.Page.Size>("per_page").parse(&input)
+    public var body: some HTTP.Router.`Protocol`<GitHub.Workflow.Run.Jobs> {
+        Coder.Witness(HTTP.Router.Request.self, HTTP.Router.Request.self) {
+            GitHub.Repository.Slug.Part()
+            "actions/runs"
+            HTTP.Segment.Value<UInt64>()
+            "jobs"
+            HTTP.Query.Field<GitHub.Page.Size>("per_page")
+            HTTP.Query.Field<GitHub.Page.Number>("page")
+        }
+        .map(
+            to: { parts in
+                GitHub.Workflow.Run.Jobs(
+                    repository: parts.first.first.first,
+                    run: .init(parts.first.first.second),
+                    page: parts.second,
+                    size: parts.first.second
+                )
+            },
+            from: { jobs in Pair(Pair(Pair(jobs.repository, jobs.run.underlying), jobs.size), jobs.page) }
         )
-    }
-
-    public func serialize(_ output: GitHub.Workflow.Run.Jobs, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        try GitHub.Repository.Slug.Part().serialize(output.repository, into: &buffer)
-        try GitHub.Routing.fixed("actions/runs", into: &buffer)
-        try HTTP.Segment.Value<UInt64>().serialize(output.run.underlying, into: &buffer)
-        try GitHub.Routing.fixed("jobs", into: &buffer)
-        try HTTP.Query.Field<GitHub.Page.Size>("per_page").serialize(output.size, into: &buffer)
-        try HTTP.Query.Field<GitHub.Page.Number>("page").serialize(output.page, into: &buffer)
     }
 }
 

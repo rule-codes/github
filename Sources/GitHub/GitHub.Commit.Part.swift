@@ -2,7 +2,6 @@ public import Coder
 public import HTTP
 public import HTTP_Router
 public import IETF_RFC_9110
-import Tagged
 
 extension GitHub.Commit {
     @frozen public struct Part: Sendable {
@@ -19,27 +18,9 @@ extension GitHub.Commit.Part: Coding {
 
     public typealias Failure = HTTP.Router.Error
 
-    public typealias Body = Never
+    @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
 
-    public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> GitHub.Commit.Reference {
-        var segments = [try GitHub.Routing.segment(&input)]
-        while true {
-            do throws(HTTP.Router.Error) {
-                segments.append(try GitHub.Routing.segment(&input))
-            } catch {
-                break
-            }
-        }
-        return .init(segments.joined(separator: "/"))
-    }
-
-    public func serialize(_ output: GitHub.Commit.Reference, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        guard
-            let segments = GitHub.Routing.names(output.underlying),
-            segments.allSatisfy({ GitHub.Routing.safe($0, dots: true) })
-        else { throw .unprintable }
-        for segment in segments {
-            try GitHub.Routing.segment(segment, into: &buffer)
-        }
+    public var body: some HTTP.Router.`Protocol`<GitHub.Commit.Reference> {
+        GitHub.Routing.names.map(to: { GitHub.Commit.Reference($0) }, from: { $0.underlying })
     }
 }
