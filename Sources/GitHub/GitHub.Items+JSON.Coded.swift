@@ -20,7 +20,7 @@ extension GitHub.Items.Coder {
     }
 }
 
-extension GitHub.Items.Coder: Sendable where Item.Coder: Sendable {}
+extension GitHub.Items.Coder: Sendable where Item.Codec: Sendable {}
 
 extension GitHub.Items: JSON.Coded {
     public static var coder: Coder { Coder() }
