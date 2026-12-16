@@ -184,7 +184,7 @@ extension `GitHub JSON Tests` {
             #expect(unknown.conclusion == nil)
             #expect(unknown.started == nil)
             let run = try `GitHub JSON Tests`.fixture(
-                #"{"id":9,"status":"in_progress","conclusion":null}"#,
+                #"{"id":9,"status":"in_progress","conclusion":null,"head_sha":"c0ffee1","workflow_id":7,"event":"push"}"#,
                 GitHub.Workflow.Run.Summary.coder
             )
             #expect(run.status == .inProgress)

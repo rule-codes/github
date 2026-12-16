@@ -91,6 +91,11 @@ extension `GitHub.Part Tests` {
                 "/rule-codes/http.router/actions/workflows/ci.yml/runs?per_page=30&page=2"
             )
             try Self.trip(
+                GitHub.Repository.Runs.Part(),
+                GitHub.Repository.Runs(repository: Self.slug, branch: "main", page: page, size: size),
+                "/rule-codes/http.router/actions/runs?branch=main&per_page=30&page=2"
+            )
+            try Self.trip(
                 GitHub.User.Repositories.Part(),
                 GitHub.User.Repositories(
                     visibility: .private,
