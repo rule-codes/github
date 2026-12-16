@@ -10,6 +10,8 @@ extension GitHub {
 
             func update(_ repository: GitHub.Repository.Slug, number: Int, _ change: GitHub.Issue.Change) async throws(GitHub.Failure)
 
+            func read(_ repository: GitHub.Repository.Slug, number: Int) async throws(GitHub.Failure) -> GitHub.Issue.Summary
+
             func open(_ repository: GitHub.Repository.Slug, _ issue: GitHub.Issue.Draft) async throws(GitHub.Failure) -> GitHub.Issue.Summary
 
             func comments(

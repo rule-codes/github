@@ -69,10 +69,11 @@ extension GitHub.API.Test.Unit {
     }
 
     @Test
-    func `an issue is opened, commented on and closed with a JSON body`() throws {
+    func `an issue is opened, read, commented on and closed with a JSON body`() throws {
         let open = try printed(.issues(.open(Self.slug, .init(title: "Found", body: "Text", labels: ["bug"]))))
         let comment = try printed(.issues(.comment(Self.slug, number: 7, .init(body: "Done"))))
         let update = try printed(.issues(.update(Self.slug, number: 7, .init(state: .closed))))
+        let read = try printed(.issues(.read(Self.slug, number: 7)))
 
         #expect(open.method == .post)
         #expect(open.target.reference == "/repos/rule-codes/github/issues")
@@ -81,6 +82,8 @@ extension GitHub.API.Test.Unit {
         #expect(text(comment.content) == #"{"body":"Done"}"#)
         #expect(update.method == .patch)
         #expect(text(update.content) == #"{"state":"closed"}"#)
+        #expect(read.method == .get)
+        #expect(read.target.reference == "/repos/rule-codes/github/issues/7")
         #expect(
             try printed(.issues(.comments(.init(repository: Self.slug, number: 7)))).target.reference
                 == "/repos/rule-codes/github/issues/7/comments?per_page=100&page=1"
