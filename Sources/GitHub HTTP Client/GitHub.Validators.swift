@@ -1,10 +1,10 @@
 #if HTTPClient
-    public import Byte
+    import Byte
     public import Cardinal
     public import GitHub
     public import HTTP
     public import HTTP_Client
-    public import IETF_RFC_9110
+    import IETF_RFC_9110
     import Synchronization
 
     extension GitHub {
@@ -40,9 +40,9 @@
                 let response = try await client.send(conditional)
                 if response.status == .notModified, let before { return before.answer }
                 if response.status == .ok, let tag = response.headers[.etag].first {
-                    let limit = Swift.Int(clamping: limit.rawValue)
+                    let limit = limit
                     kept.withLock { kept in
-                        if kept[key] == nil, kept.count >= limit { kept.removeAll(keepingCapacity: true) }
+                        if kept[key] == nil, Cardinal(Swift.UInt(kept.count)) >= limit { kept.removeAll(keepingCapacity: true) }
                         kept[key] = Kept(tag: tag, answer: response)
                     }
                 }
