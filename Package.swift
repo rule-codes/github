@@ -171,6 +171,7 @@ let package = Package(
             dependencies: [
                 .target(name: "GitHub"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "HTTP Client Interface", package: "http-client"),
@@ -183,6 +184,7 @@ let package = Package(
             dependencies: [
                 .target(name: "GitHub HTTP Client"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
