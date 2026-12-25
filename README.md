@@ -1,4 +1,4 @@
-# github
+# github-publications
 
 Use this package when you name something that GitHub publishes, a document or an API, and need the namespace it stands under.
 
@@ -8,8 +8,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Install
 
-- `.package(url: "https://github.com/rule-codes/github", branch: "main")`
-- `.product(name: "GitHub", package: "github")`
+- `.package(url: "https://github.com/rule-codes/github-publications", branch: "main")`
+- `.product(name: "GitHub", package: "github-publications")`
 
 ## Products
 
@@ -22,9 +22,3 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - tvOS 27
 - watchOS 27
 - visionOS 27
-
-## Interface
-
-### GitHub
-
-- `GitHub` (enum)

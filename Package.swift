@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "github",
+    name: "github-publications",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
